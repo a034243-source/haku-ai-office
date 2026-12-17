@@ -2,6 +2,7 @@
 
 웰니스·아웃도어 매거진 **WOC.mag**를 돕는 AI 비서와 미니 사무실 화면이에요.
 
+- [하쿠 AI OFFICE 열기](https://a034243-source.github.io/haku-ai-office/)
 - [이번 주 조사 보고서 열기](https://a034243-source.github.io/haku-ai-office/report.html)
 
 | 폴더와 파일 | 내용 |
