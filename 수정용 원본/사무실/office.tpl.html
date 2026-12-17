@@ -1,0 +1,148 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>하쿠 AI OFFICE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--ink:#17211e;--soft:#56625e;--paper:#fff;--bg:#edf0ee;--line:#cdd5d1;--red:#C9402B;--green:#2C6142;--navy:#38597C;--amber:#E5A83A;--purple:#5F5D92;--cream:#FBF6EA;--sh:4px 4px 0 rgba(23,33,30,.16)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:400 15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);background-image:linear-gradient(#e2e8e4 1px,transparent 1px),linear-gradient(90deg,#e2e8e4 1px,transparent 1px);background-size:22px 22px;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--green)}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding:16px 18px 40px}
+.hero{display:flex;gap:16px;align-items:stretch;justify-content:space-between;margin-bottom:12px}
+.card,.win{border:2px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:var(--sh)}
+.title{flex:1;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;background:linear-gradient(105deg,#fff 62%,#f7dfd8)}
+.title h1{font-weight:900;font-size:clamp(23px,2.6vw,32px);letter-spacing:-.02em;line-height:1.25}.title p{color:var(--soft);font-size:14px}
+.brand{display:inline-block;padding:2px 11px;border:2px solid var(--ink);border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:14px}
+.clock{min-width:158px;padding:8px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--ink);color:#fff;text-align:center;box-shadow:4px 4px 0 rgba(201,64,43,.35)}
+.clock b{display:block;font-size:27px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}.clock span{font-size:13px;color:#f4cf8a}
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:10px 14px;margin-bottom:12px}
+.btn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:14px;transition:transform .1s,box-shadow .1s}
+.btn:hover{background:var(--cream)}.btn:active{transform:translate(2px,2px)}.btn:disabled{opacity:.45;cursor:default}
+.btn.go{background:var(--red);color:#fff;font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--ink)}.btn.go:hover{background:#b33522}.btn.go:active{box-shadow:1px 1px 0 var(--ink)}.btn[aria-pressed=true]{background:var(--amber)}
+.prog{flex:1 1 220px}.prog span{font-size:13px;font-weight:700}.prog i{display:block;height:12px;margin-top:3px;border:2px solid var(--ink);border-radius:99px;background:var(--bg);overflow:hidden}.prog b{display:block;height:100%;width:0;background:var(--green);transition:width .5s}
+.bar small{flex-basis:100%;color:var(--soft);font-size:13px}
+.win{overflow:hidden;display:flex;flex-direction:column;min-width:0}.win>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:2px solid var(--ink);font-weight:900;font-size:14px;background:var(--c,var(--cream));color:var(--t,var(--ink))}
+.dots{display:flex;gap:5px}.dots i{width:11px;height:11px;border:2px solid currentColor;border-radius:3px}.dots i:last-child{border-radius:50%}
+.body{padding:14px 16px}
+.scroll{overflow-x:auto;overflow-y:hidden;background:#d9c2a0}
+.world{position:relative;aspect-ratio:2916/1080;min-width:1010px;container-type:size;overflow:hidden;overflow:clip}
+.world>img{position:absolute;top:0;height:100%;display:block;pointer-events:none;user-select:none}
+.ra{left:0;width:59.2593%}.rb{left:59.2593%;width:40.7407%}
+.post{position:absolute;left:59.2593%;top:0;bottom:0;width:1.1%;margin-left:-.55%;background:linear-gradient(90deg,#b98a57,#e2b983 35%,#c79a66);border-inline:2px solid #8f6940;z-index:3}
+.sign{position:absolute;top:2.2%;z-index:4;padding:.2em .8em;border:2px solid var(--ink);border-radius:8px;background:var(--green);color:#fff;font-weight:900;font-size:clamp(13px,3.2cqh,16px)}.sign.b{background:var(--navy)}
+.board{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.25;overflow:hidden}.board b{font-size:8.6cqh;font-weight:900;color:var(--red);line-height:1.1}.board span{font-size:max(11px,2.75cqh);font-weight:700}
+.ps{position:absolute;transform:translate(-50%,0);transition:translate .45s cubic-bezier(.3,1.3,.5,1);z-index:2;pointer-events:none}.ps.out{translate:0 115%;transition-timing-function:ease-in}
+.desk{position:absolute;inset:0;clip-path:inset(0 0 32% 0);z-index:2;pointer-events:none}
+.fig{position:relative;display:block;width:100%;aspect-ratio:1}.fig img{position:absolute;inset:0;width:100%;height:100%}.fig .bl{opacity:0}
+@media(prefers-reduced-motion:no-preference){.fig{animation:br 4.2s ease-in-out infinite;animation-delay:var(--d)}.fig .bl{animation:bl 5.3s steps(1) infinite;animation-delay:var(--d)}.hop .fig{animation:hop .34s ease-in-out infinite alternate}}
+@keyframes br{50%{transform:translateY(1.1%)}}@keyframes bl{0%{opacity:1}2.6%{opacity:0}}@keyframes hop{from{transform:translateY(5%) rotate(-2.5deg)}to{transform:translateY(-1%) rotate(2.5deg)}}
+.walk{position:absolute;bottom:-1%;height:50%;aspect-ratio:1;z-index:6;transform:translate(-50%,0);translate:0 110%;transition:translate .4s cubic-bezier(.3,1.25,.5,1);pointer-events:none;filter:drop-shadow(0 4px 5px rgba(23,33,30,.22))}.walk.in{translate:0 0}
+.front{z-index:3}
+.hot{position:absolute;z-index:5;border:0;background:none;padding:0;border-radius:12px;transform:translateX(-50%)}
+.plate{position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:27.5%;width:90%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;border-radius:8px}.plate b{font-size:max(13px,3.5cqh);font-weight:900}.plate span{font-size:max(11px,2.5cqh);color:var(--soft);font-weight:500}.hot:hover .plate{background:#f7dfd8}
+.say{position:absolute;z-index:9;max-width:min(230px,52cqh);padding:7px 12px;border:2px solid var(--ink);border-radius:13px;background:#fff;font-size:13.5px;font-weight:700;line-height:1.42;transform:translate(-50%,-100%);box-shadow:3px 3px 0 rgba(23,33,30,.2);width:max-content;animation:pop .2s}.say:after{content:"";position:absolute;left:var(--tail,50%);bottom:-8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@keyframes pop{from{scale:.7;opacity:0}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;gap:14px;margin-top:14px;align-items:stretch}
+.pick{display:grid;gap:8px;margin-top:10px}.pick button,.todo button,.cp{width:100%;text-align:left;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:14px;line-height:1.45}.pick button:hover,.cp:hover{background:var(--cream)}.pick small{display:block;color:var(--soft);font-weight:500;font-size:13px}
+.cp{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:500}.cp em{flex:none;font-style:normal;font-weight:900;font-size:13px;color:var(--red)}.cp.ok em{color:var(--green)}
+.muted{color:var(--soft);font-size:13.5px}.lead{font-weight:700;font-size:16px;line-height:1.5}
+.feed{height:262px;align-content:start;overflow:auto;display:grid;gap:9px;align-content:start;font-size:14px;line-height:1.5}.feed li{display:grid;grid-template-columns:34px 1fr;gap:9px}.feed img{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);object-fit:cover}.feed b{font-size:13px}
+.ask{display:flex;gap:8px;margin-top:10px}.ask input{flex:1;min-width:0;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chips button{min-height:38px;padding:4px 12px;border:2px solid var(--ink);border-radius:99px;background:var(--cream);font-size:13px;font-weight:700}.chips button:hover{background:var(--amber)}
+.ans{margin-top:12px;display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.rows li{display:grid;grid-template-columns:66px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:baseline}.rows li:first-child{border:0}.rows time{font-weight:700;font-variant-numeric:tabular-nums}.rows small{display:block;color:var(--soft);font-size:13px}
+.st{font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:99px;border:1.5px solid var(--ink);white-space:nowrap}.st.a{background:#d9eadf}.st.b{background:#fff}.st.c{background:#f7e2b4}
+.foot{margin-top:12px}
+dialog{width:min(560px,calc(100vw - 28px));max-height:88vh;padding:0;border:2px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 rgba(23,33,30,.35);overflow:auto}dialog::backdrop{background:rgba(23,33,30,.5)}dialog .win{border:0;box-shadow:none;border-radius:0}
+.x{border:2px solid currentColor;background:none;border-radius:8px;min-width:36px;height:36px;font-weight:900;color:inherit}
+.who{display:flex;gap:16px;align-items:center;margin-bottom:12px}.who img{width:120px;height:120px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}.who h2{font-size:21px;line-height:1.35}
+h3{font-size:14px;margin:14px 0 6px}.stack{display:grid;gap:7px}.li li{padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}.li li:first-child{border:0}.li small{display:block;color:var(--soft);font-size:13px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid>:first-child{grid-column:1/-1}}
+@media(max-width:680px){.wrap{padding:10px 10px 30px}.hero{gap:8px}.feed{height:auto;max-height:262px;min-height:64px}.clock{display:grid;align-content:center}.title{padding:10px 14px}.clock{min-width:112px;padding:8px 10px}.clock b{font-size:21px}.grid,.two{grid-template-columns:minmax(0,1fr)}.world{min-width:940px}.bar .go{flex:1 1 100%}.who img{width:92px;height:92px}}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="card title"><h1>하쿠 AI OFFICE</h1><p><span class="brand">WOC.mag</span>&ensp;콘텐츠제작부와 자료수집·리서치부에서 비서 여섯 명이 일하는 곳</p></div><div class="clock"><b id="ck"></b><span id="dt"></span></div></div>
+<div class="card bar"><button class="btn go" id="go">▶ 오늘 업무 시작</button><button class="btn" id="pause" disabled>일시정지</button><button class="btn" id="fast" aria-pressed="false">2배 빠르게</button><div class="prog"><span id="ph">출근 전이에요. 시작을 누르면 하루가 흘러가요.</span><i><b id="pg"></b></i></div><small>비서들이 걷고 이야기하는 모습은 연출이에요. 글과 날짜는 __READ__에 노션 편성표에서 읽은 내용이고, 실제 일은 지시문을 Claude에 붙여 넣으면 시작돼요.</small></div>
+<section class="win" style="--c:var(--green);--t:#fff"><header><span>WOC.mag 사무실</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="scroll" id="sc" tabindex="0" aria-label="사무실 그림. 좁은 화면에서는 옆으로 넘겨 보세요."><div class="world" id="w">
+<img class="ra" src="__ABACK__" alt=""><img class="rb" src="__BBACK__" alt=""><div class="board" style="__BOARD__"><span id="bt"></span><b id="dd"></b><span id="bn"></span></div><div class="desk" id="desks"></div><img class="ra front" src="__AFRONT__" alt=""><img class="rb front" src="__BFRONT__" alt=""><div class="post"></div><div class="sign" style="left:1.2%">콘텐츠제작부</div><div class="sign b" style="left:60.6%">자료수집·리서치부</div></div></div></section>
+<div class="grid">
+<section class="win" style="--c:var(--red);--t:#fff"><header><span>하쿠 대표 결재함</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="body" id="ap" aria-live="polite"></div></section>
+<section class="win" style="--c:var(--amber)"><header><span>사무실 소식</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="body"><ul class="feed" id="fd" tabindex="0" aria-label="사무실 소식"></ul></div></section>
+<section class="win" style="--c:var(--navy);--t:#fff"><header><span>대표 지시창</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="body"><p class="muted">시킬 일을 쓰면 담당 비서를 찾아 Claude에 붙여 넣을 지시문으로 바꿔 드려요.</p><form class="ask" id="f"><input id="q" aria-label="시킬 일" placeholder="예: 3월 행사 찾아줘" autocomplete="off"><button class="btn go">지시</button></form><div class="chips" id="cs"></div><div class="ans" id="an" aria-live="polite"></div></div></section>
+</div>
+<div class="two"><section class="win" style="--c:#d9eadf"><header><span>다음에 나갈 글</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="body"><ul class="rows" id="nx"></ul><p class="muted foot"><a href="https://app.notion.com/p/4393a0fd109e81ccbb39c19b174cae37" target="_blank" rel="noopener">노션 편성표 열기</a></p></div></section>
+<section class="win" style="--c:#dddcec"><header><span>조사하고 확인할 것</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="body"><ul class="rows" id="ck2"></ul></div></section></div>
+<p class="muted foot">지시문이 제대로 통하려면 ‘비서 설치 파일’ 폴더의 파일 6개를 Claude에 먼저 추가해 주세요.</p>
+</div><dialog id="dlg" aria-labelledby="dn"></dialog>
+<script>
+const IMG=__IMG__,POS=__POS__,DATA=__DATA__,REP=__REP__;
+const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>new Date(d+'T00:00:00'),T0=()=>{const d=new Date();d.setHours(0,0,0,0);return d},md=d=>{d=d instanceof Date?d:day(d);return `${d.getMonth()+1}월 ${d.getDate()}일`},WD='일월화수목금토';
+const rows=DATA.map(([date,t,ax,len,st,memo])=>({date,t,ax,len,st,memo})),ahead=rows.filter(r=>day(r.date)>=T0()),todo=ahead.filter(r=>r.st==='쓰기 전'),research=ahead.filter(r=>r.st==='조사 필요'),check=ahead.filter(r=>r.memo&&r.st!=='조사 필요');
+const mon=(()=>{const d=T0();d.setDate(d.getDate()+(8-d.getDay())%7);return d})(),isMon=+mon===+T0();
+const li=(r,s)=>({t:`${md(r.date)} ${r.t}`,s});
+const P={
+ sawon:{n:'콘텐츠제작부 사원',c:'WOC 사원',job:'원고와 캡션',d:'카드뉴스 원고와 인스타그램 캡션, 사진 설명의 초안을 써요.',o:['다음에 나갈 글 카드뉴스 써줘','이 원고로 캡션 써줘','사진 설명과 이미지 프롬프트 만들어줘'],h:'아직 쓰지 않은 글',l:todo.slice(0,3).map(r=>li(r,`${r.ax} · ${r.len}`)),hi:'쓸 글이 정해지면 바로 시작할게요.'},
+ juim:{n:'콘텐츠제작부 주임',c:'WOC 주임',job:'검토와 릴스 대본',d:'원고의 사실과 안전 정보를 확인하고, 릴스 대본과 인터뷰 질문을 만들어요.',o:['이 원고 검토해줘','이 카드뉴스를 릴스 대본으로 바꿔줘','인터뷰 질문 만들어줘'],h:'올리기 전에 확인할 것',l:check.slice(0,3).map(r=>li(r,r.memo)),hi:'올리기 전에 사실부터 확인해요.'},
+ daeri:{n:'콘텐츠제작부 대리',c:'WOC 대리',job:'글감과 편성',d:'글감을 고르고 가장 알맞은 날짜에 놓아요.',o:['이번 주 편성 브리핑 해줘','다음에 쓸 글감 골라줘','편성표 점검해줘'],h:'가장 먼저 나갈 글',l:ahead.slice(0,3).map(r=>li(r,`${r.ax} · 원고 ${r.st}`)),hi:'어느 날에 놓으면 좋을지 보고 있어요.'},
+ rsawon:{n:'리서치부 사원',c:'WOC 리서치 사원',job:'자료 수집',d:'네이버 뉴스와 공식 RSS의 새 소식, 행사와 장소, 건강 근거를 모아 출처와 함께 정리해요.',o:['3월 웰니스 행사 찾아줘','이 주제의 근거 자료 모아줘','이 장소 가는 길과 요금 확인해줘'],h:'조사가 필요한 글',l:research.slice(0,3).map(r=>li(r,r.memo)),hi:'출처까지 챙겨서 모을게요.'},
+ rjuim:{n:'리서치부 주임',c:'WOC 리서치 주임',job:'트렌드 분석',d:'네이버 데이터랩, 구글 트렌드, 유튜브에서 관심이 오르내리는 것을 보고 지금 다룰 것과 지켜볼 것을 나눠요.',o:['이번 주 트렌드 조사해줘','이 주제가 정말 유행인지 봐줘','다른 매거진은 무엇을 다루는지 비교해줘'],h:'트렌드 조사 날',l:[{t:`${md(mon)} 월요일`,s:'저절로 실행되지는 않아요. 그날 위의 지시문으로 맡겨 주세요.'}],hi:'유행인지 아닌지, 근거로 볼게요.'},
+ rdaeri:{n:'리서치부 대리',c:'WOC 리서치 대리',job:'주간 보고서',d:'무엇을 조사할지 정하고, 사원과 주임이 찾은 것을 근거 링크가 있는 한 장 보고서로 묶어요.',o:['이번 주 조사 보고서 만들어줘','다음 주 조사 주제 정해줘','조사한 내용 한 장으로 요약해줘'],h:`${md(REP.date)} 보고서의 핵심`,l:REP.items.map(r=>({t:r.t,s:r.s})),hi:'핵심만 한 장으로 묶고 있어요.'}};
+const IDS=['sawon','juim','daeri','rsawon','rjuim','rdaeri'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 사무실에 비서 앉히기
+const fig=(k,i)=>`<span class="fig" style="--d:${-i*1.13-.4}s"><img src="${IMG[k]}" alt=""><img class="bl" src="${IMG[k+'blink']}" alt=""></span>`;
+IDS.forEach((k,i)=>{const p=POS[k],e=P[k];e.x=e.home=p.x;
+ $('desks').insertAdjacentHTML('beforeend',`<div class="ps" id="s-${k}" style="left:${p.x}%;top:${p.top}%;height:${p.h}%;aspect-ratio:1">${fig(k,i)}</div>`);
+ $('w').insertAdjacentHTML('beforeend',`<button class="hot" id="h-${k}" style="left:${p.x}%;top:${p.top}%;height:${p.bot-p.top}%;width:${p.w}%" aria-label="${e.n} 프로필 열기"><span class="plate"><b>${e.n.split(' ')[1]}</b><span id="t-${k}">${e.job}</span></span></button><div class="walk" id="w-${k}" style="left:${p.x}%">${fig(k,i)}</div>`);
+ e.desk=$('s-'+k);e.w=$('w-'+k);$('h-'+k).onclick=()=>open(k)});
+const tick=()=>{const d=new Date();$('ck').textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});$('dt').textContent=`${md(d)} ${WD[d.getDay()]}요일`};tick();setInterval(tick,5000);
+{const n=Math.round((day('2027-01-01')-T0())/864e5);$('bt').textContent=n>0?'WOC.mag 창간까지':'WOC.mag';$('dd').textContent=n>0?'D-'+n:n?`창간 ${-n+1}일째`:'창간일';$('bn').textContent=ahead[0]?`다음 글 ${md(ahead[0].date)}`:'편성표를 확인해요'}
+const row=(r,s,c,l)=>`<li><time>${day(r.date).getMonth()+1}.${day(r.date).getDate()} ${WD[day(r.date).getDay()]}</time><span>${esc(r.t)}<small>${esc(s)}</small></span><span class="st ${c}">${l}</span></li>`;
+$('nx').innerHTML=ahead.slice(0,5).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st)).join('')||'<li>남은 글이 없어요.</li>';
+$('ck2').innerHTML=[...check,...research].sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(r=>row(r,r.memo||'',r.st==='완료'?'b':'c',r.st==='완료'?'확인':'조사')).join('')||'<li>확인할 것이 없어요.</li>';
+// 복사
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
+const cp=t=>`<button type="button" class="cp" data-c="${esc(t)}"><span>${esc(t)}</span><em>복사</em></button>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const ok=await copyText(b.dataset.c),m=b.querySelector('em');b.classList.toggle('ok',ok);m.textContent=ok?'복사됨':'직접 복사해 주세요';setTimeout(()=>{m.textContent='복사';b.classList.remove('ok')},2200)});
+// 프로필
+const D=$('dlg');function open(k){const e=P[k];D.innerHTML=`<div class="win" style="--c:${k[0]=='r'?'var(--navy)':'var(--green)'};--t:#fff"><header><span>직원 프로필</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><div class="who"><img src="${IMG[k]}" alt=""><div><h2 id="dn">${e.n}</h2><p>${e.d}</p></div></div><h3>Claude에 붙여 넣을 지시문</h3><div class="stack">${e.o.map(o=>cp(e.c+', '+o)).join('')}</div><h3>${e.h}</h3><ul class="li">${e.l.map(x=>`<li>${esc(x.t)}<small>${esc(x.s||'')}</small></li>`).join('')||'<li>지금은 없어요.</li>'}</ul></div></div>`;D.querySelector('.x').onclick=()=>D.close();D.showModal()}
+D.onclick=e=>{if(e.target===D)D.close()};
+// 말풍선, 소식, 이동
+let speed=1,paused=false,run=0;const sleep=async ms=>{const me=run;let t=0,l=performance.now();while(t<ms){await new Promise(r=>setTimeout(r,40));if(me!==run)throw 0;const n=performance.now();if(!paused)t+=(n-l)*speed;l=n}};
+const feed=(k,t)=>{const f=$('fd');f.insertAdjacentHTML('beforeend',`<li><img src="${IMG[k]}" alt=""><span><b>${P[k].n}</b><br>${esc(t)}</span></li>`);f.scrollTop=f.scrollHeight};
+const look=x=>{const s=$('sc'),m=s.scrollWidth-s.clientWidth;if(m>4)s.scrollTo({left:x/100*s.scrollWidth-s.clientWidth/2,behavior:calm?'auto':'smooth'})};
+function bubble(k,t){document.querySelectorAll('.say').forEach(x=>x.remove());const e=P[k],w=$('w'),b=document.createElement('div');b.className='say';b.textContent=t;w.append(b);const W=w.clientWidth,h=b.offsetWidth/2+6,px=e.x/100*W,x=Math.min(Math.max(px,h),W-h);b.style.left=x+'px';b.style.top=Math.max(e.out?51:POS[k].top+1.5,b.offsetHeight/w.clientHeight*100+1)+'%';b.style.setProperty('--tail',`calc(50% + ${px-x}px)`);look(e.x);return b}
+const say=async(k,t,ms)=>{feed(k,t);const b=bubble(k,t);await sleep(ms||1500+t.length*62);b.remove()};
+const st=(k,t)=>$('t-'+k).textContent=t||P[k].job;
+const up=async k=>{const e=P[k];if(e.out)return;e.out=true;e.desk.classList.add('out');await sleep(330);e.w.style.transitionDuration='';e.w.classList.add('in');await sleep(330)};
+const go=async(k,x)=>{const e=P[k],ms=calm?0:Math.max(350,Math.abs(x-e.x)*62)/speed;st(k,'이동 중');e.w.classList.add('hop');e.w.style.transition=`translate .4s cubic-bezier(.3,1.25,.5,1),left ${ms}ms linear`;e.w.style.left=x+'%';e.x=x;look(x);await sleep(ms*speed);e.w.classList.remove('hop')};
+const home=async k=>{const e=P[k];if(!e.out)return;await go(k,e.home);e.w.classList.remove('in');await sleep(260);e.desk.classList.remove('out');e.out=false;st(k)};
+const reset=()=>IDS.forEach(k=>{const e=P[k];e.x=e.home;e.out=false;e.w.className='walk';e.w.style.transition='none';e.w.style.left=e.home+'%';e.desk.classList.remove('out');st(k)});
+const PH=['출근','자료 찾기','트렌드 확인','보고서 전달','전체 회의','대표 결재','원고 준비','올리기 전 확인','하루 정리'];const phase=i=>{$('ph').textContent=`${i+1}/${PH.length} ${PH[i]}`;$('pg').style.width=(i+1)/PH.length*100+'%'};
+// 결재함
+const order=r=>`WOC 사원, ${md(r.date)} '${r.t}' 카드뉴스 원고 써줘`;
+let choose=null;const A=$('ap');
+const idle=()=>A.innerHTML=`<p class="lead">아직 올라온 결재가 없어요.</p><p class="muted">업무를 시작하면 회의가 끝난 뒤 다음에 쓸 글 세 개가 올라와요.</p>`;idle();
+const ask=()=>new Promise(res=>{choose=res;A.innerHTML=`<p class="lead">다음에 쓸 글을 골라 주세요.</p><p class="muted">아직 쓰지 않은 글 가운데 날짜가 빠른 순서예요.</p><div class="pick">${todo.slice(0,3).map((r,i)=>`<button type="button" data-i="${i}">${esc(r.t)}<small>${md(r.date)} · ${r.ax} · ${r.len}</small></button>`).join('')}</div>`;A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=todo[b.dataset.i];done(r);res(r)})});
+const done=r=>A.innerHTML=`<p class="lead">‘${esc(r.t)}’로 정했어요.</p><p class="muted">아래 지시문을 복사해 Claude에 붙여 넣으면 원고 쓰기가 시작돼요. 노션 편성표는 바뀌지 않아요.</p><div class="pick">${cp(order(r))}${cp(`WOC 리서치 사원, '${r.t}'에 필요한 근거 자료 모아줘`)}</div>`;
+async function dayRun(){const me=++run;paused=false;reset();idle();$('fd').innerHTML='';$('pause').disabled=false;$('pause').textContent='일시정지';$('go').textContent='↻ 처음부터 다시';document.querySelectorAll('.say').forEach(x=>x.remove());
+ try{
+  phase(0);IDS.forEach((k,i)=>{const e=P[k];e.desk.classList.add('out');e.out=true;e.x=i<3?-9:109;e.w.style.left=e.x+'%'});await sleep(350);
+  const inn=async(k,i)=>{await sleep(i*420);e1(k);await home(k)};const e1=k=>P[k].w.classList.add('in');await Promise.all([inn('daeri',0),inn('juim',1),inn('sawon',2),inn('rsawon',0),inn('rjuim',1)]);
+  await say('sawon','하쿠 대표님, 좋은 아침이에요!');
+  phase(1);st('rsawon','자료 확인 중');await say('rsawon',research[0]?`조사가 필요한 글이 ${research.length}개 있어요. 먼저 볼 글은 ‘${research[0].t}’예요.`:'지금 편성표에는 조사할 글이 없어요.');if(research[0])await say('rsawon',`메모에는 ‘${research[0].memo}’라고 적혀 있어요.`);st('rsawon');
+  phase(2);st('rjuim','근거 보는 중');await say('rjuim',isMon?'오늘이 트렌드 조사하는 월요일이에요. 저에게 맡겨 주세요.':`트렌드는 월요일마다 봐요. 다음 조사일은 ${md(mon)}이에요.`);st('rjuim');
+  phase(3);await up('rjuim');await go('rjuim',P.daeri.home+9);st('rjuim','대리와 이야기 중');await say('rjuim','대리님, 다음 글감 같이 볼까요?');await say('daeri',todo.length?`좋아요. 아직 쓰지 않은 글이 ${todo.length}개예요. 다 같이 모여요!`:'좋아요. 새 글감이 필요해요. 다 같이 모여요!');
+  phase(4);await Promise.all(IDS.map(async(k,i)=>{await up(k);await go(k,[15,32.5,50,67.5,85][i]);st(k,'회의 중')}));
+  await say('daeri',todo.length?'날짜가 빠른 글 세 개를 추렸어요.':'편성표에 남은 글이 없어요. 새 글감을 찾을까요?');await say('juim','건강과 안전 이야기는 제가 다시 확인할게요.');
+  let r=null;if(todo.length){phase(5);feed('daeri','대표님, 결재함에서 하나 골라 주세요.');bubble('daeri','대표님, 결재함에서 하나 골라 주세요!');const p=ask();$('pause').disabled=true;A.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});r=await p;if(me!==run)return;$('pause').disabled=false;document.querySelectorAll('.say').forEach(x=>x.remove())}
+  phase(6);await Promise.all(IDS.map(home));if(r){st('sawon','지시문 준비됨');await say('sawon',`‘${r.t}’ 지시문을 결재함에 올려 뒀어요.`)}
+  phase(7);st('juim','확인할 것 정리');await say('juim',check[0]?`올리기 전에 볼 것이 ${check.length}개예요. ${md(check[0].date)} 글은 ‘${check[0].memo}’예요.`:'지금 따로 적힌 확인할 일은 없어요.');
+  phase(8);await say('daeri',ahead[0]?`가장 먼저 나갈 글은 ${md(ahead[0].date)} ‘${ahead[0].t}’예요. 오늘 이야기는 여기까지예요!`:'오늘 이야기는 여기까지예요!');$('ph').textContent='오늘 흐름을 다 봤어요. 결재함의 지시문을 Claude에 붙여 넣어 보세요.';$('pause').disabled=true;
+ }catch(e){if(e!==0)throw e}}
+$('go').onclick=dayRun;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'이어 보기':'일시정지'};$('fast').onclick=()=>{speed=speed===1?2:1;$('fast').setAttribute('aria-pressed',speed===2)};
+// 지시창
+const KW=[['rdaeri',/보고서|조사 주제|한 장|조사한 내용/],['juim',/검토|교정|팩트|사실|릴스|쇼츠|대본|인터뷰|PPT|소개 자료/i],['rjuim',/트렌드|유행|뜨는|요즘|분석/],['rsawon',/행사|대회|자료|근거|통계|찾아|조사|장소|요금|링크|모아/],['daeri',/편성|일정|날짜|글감|브리핑|언제|순서|점검/],['sawon',/원고|카드뉴스|캡션|해시태그|제목|사진|이미지|써|글/]];
+const command=t=>{const k=(KW.find(([,r])=>r.test(t))||['daeri'])[0],e=P[k],o=e.c+', '+t;$('an').innerHTML=`<p><b>${e.n}</b>에게 맡기면 좋아요.</p>${cp(o)}`;if(!e.out&&$('pause').disabled&&!choose||!run){const b=bubble(k,e.hi);setTimeout(()=>b.remove(),3500)}};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(t)command(t);else $('q').focus()};
+['이번 주 조사 보고서 만들어줘','3월 웰니스 행사 찾아줘','이 원고 검토해줘','편성표 점검해줘'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('q').value=t;command(t)};$('cs').append(b)});
+feed('daeri','모두 출근했어요. 업무를 시작하거나 비서를 눌러 보세요.');
+</script></body></html>

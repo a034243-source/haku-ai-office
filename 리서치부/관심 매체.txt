@@ -1,0 +1,13 @@
+# 매체 이름 | RSS 주소. 줄을 더하거나 지워도 돼요.
+월간산 | https://san.chosun.com/rss/allArticle.xml
+한국경제 라이프 | https://www.hankyung.com/feed/life
+경향신문 라이프 | https://www.khan.co.kr/rss/rssdata/life_news.xml
+동아일보 건강 | https://rss.donga.com/health.xml
+코메디닷컴 | https://kormedi.com/feed/
+보그 코리아 | https://www.vogue.co.kr/feed/
+GQ 코리아 | https://www.gqkorea.co.kr/feed/
+얼루어 코리아 | https://www.allurekorea.com/feed/
+더블유 코리아 | https://www.wkorea.com/feed/
+Outside | https://www.outsideonline.com/feed/
+Trail Runner | https://www.trailrunnermag.com/feed/
+Global Wellness Institute | https://globalwellnessinstitute.org/feed/

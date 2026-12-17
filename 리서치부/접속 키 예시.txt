@@ -1,0 +1,10 @@
+# 예시 파일이에요. 이 파일을 복사해 이름을 "접속 키.txt"로 바꾼 뒤 키를 넣으세요. 이 예시에는 키를 넣지 마세요.
+# 네이버와 유튜브 접속 키를 = 뒤에 붙여 넣고 저장하세요. 비워 두면 그 자료만 건너뛰어요.
+# 이 파일은 비밀번호와 같아요. 다른 사람에게 보내거나 대화창에 붙여 넣지 마세요.
+# 네이버: NAVER API HUB에서 받은 Client ID와 Client Secret (검색과 검색어 트렌드를 함께 신청)
+#   https://www.ncloud.com/product/applicationService/naverApiHub
+NAVER_ID=
+NAVER_SECRET=
+# 유튜브: Google Cloud에서 만든 YouTube Data API v3 키
+#   https://console.cloud.google.com/apis/library/youtube.googleapis.com
+YOUTUBE_KEY=
