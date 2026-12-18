@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하쿠 AI OFFICE 질문방</title>
+<meta name="claude:search" content="브랜드를 고르고 비서를 눌러 바로 질문하면 그 자리에서 답이 나오는 AI 비서 질문방입니다. 질문과 답은 브랜드와 비서, 날짜별로 정리되어 다음에 다시 열어 볼 수 있습니다. 두꺼운 테두리 창과 클레이 캐릭터 얼굴이 있는 사무실 메신저 같은 화면입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#17211e,#eef2ef);--soft:light-dark(#56625e,#a9b5b0);--paper:light-dark(#fff,#1d2523);--bg:light-dark(#edf0ee,#121816);--grid:light-dark(#e2e8e4,#1a221f);--line:light-dark(#cdd5d1,#33403c);--cream:light-dark(#FBF6EA,#26302c);--mine:light-dark(#fdf1d9,#3a3220);--b:#C9402B;--bt:#fff;--sh:4px 4px 0 rgba(0,0,0,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-brand=OUTSIDE]{--b:#1F5E66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:400 16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,p{margin:0}button,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding:14px 16px 32px}
+.card,.win{border:2px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:var(--sh)}
+nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}nav span{font-size:13px;color:var(--soft);font-weight:700}
+nav button{min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:99px;background:var(--paper);font-weight:900;font-size:15px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 18px;margin-bottom:12px}
+.top h1{font-weight:900;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;line-height:1.15}
+.badge{display:inline-block;padding:2px 12px;border:2px solid var(--ink);border-radius:99px;background:var(--b);color:#fff;font-weight:900;font-size:14px}
+.top p{color:var(--soft);font-size:14px;flex:1 1 260px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:start}
+.win{overflow:hidden;display:flex;flex-direction:column}
+.win>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:2px solid var(--ink);font-weight:900;font-size:14px;background:var(--b);color:#fff}
+.side{display:flex;flex-direction:column;gap:12px}
+.staff{display:grid;gap:6px;padding:10px}
+.who{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px 6px 6px;border:2px solid transparent;border-radius:12px;background:none;text-align:left}
+.who:hover{background:var(--cream)}.who[aria-pressed=true]{border-color:var(--ink);background:var(--cream)}
+.who img{width:52px;height:52px;border-radius:12px;background:var(--cream);flex:none}
+.who b{display:block;font-size:15px;line-height:1.3}.who small{color:var(--soft);font-size:13px}
+.hist{max-height:420px;overflow:auto;padding:6px 10px 10px}
+.hist h3{margin:10px 4px 4px;font-size:13px;color:var(--soft)}
+.th{display:flex;align-items:center;gap:6px;border-radius:10px}
+.th button.o{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left}
+.th button.o:hover{background:var(--cream)}.th.on button.o{background:var(--cream);box-shadow:inset 3px 0 0 var(--b)}
+.th b{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.th small{font-size:13px;color:var(--soft)}
+.th button.x{width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--soft);font-size:18px}.th button.x:hover{background:var(--cream);color:var(--b)}
+.empty{padding:10px 6px;color:var(--soft);font-size:14px}
+.chat{min-height:640px}
+.chead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--line)}
+.chead #pImg{display:flex;flex:none}.chead img{width:64px;height:64px;border-radius:14px;background:var(--cream)}
+.chead h2{font-size:19px;font-weight:900;line-height:1.3}.chead p{font-size:14px;color:var(--soft)}
+.chead .new{margin-left:auto}
+.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:700;font-size:14px}
+.btn:hover{background:var(--cream)}.btn:disabled{opacity:.45;cursor:default}
+.btn.go{background:var(--b);color:#fff;font-weight:900;box-shadow:3px 3px 0 var(--ink)}.btn.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.msgs{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;max-height:62vh;min-height:300px;overflow:auto}
+.m{max-width:min(760px,100%)}
+.m.me{align-self:flex-end;padding:10px 14px;border:2px solid var(--ink);border-radius:14px 14px 4px 14px;background:var(--mine);white-space:pre-wrap}
+.m.ai{display:flex;gap:10px;align-items:flex-start}.m.ai img{width:40px;height:40px;border-radius:10px;flex:none;background:var(--cream)}
+.m.ai .tx{flex:1;padding:10px 14px;border:2px solid var(--line);border-radius:4px 14px 14px 14px;background:var(--paper)}
+.tx p,.tx li{margin:0 0 6px}.tx h4{margin:12px 0 4px;font-size:16px}.tx ul{margin:0 0 6px;padding-left:20px}
+.tx pre{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--cream);white-space:pre-wrap;font:14px/1.6 "Noto Sans KR",sans-serif}
+.tx table{border-collapse:collapse;margin:6px 0 10px;font-size:14px;display:block;overflow-x:auto}.tx td,.tx th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.tools button{min-height:36px;padding:4px 10px;border:2px solid var(--line);border-radius:8px;background:none;font-size:13px;font-weight:700}
+.tools a{font-size:13px;color:var(--b)}
+.wait{color:var(--soft);font-size:14px}
+.hello{margin:auto;max-width:520px;text-align:center;color:var(--soft)}.hello b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.ask{padding:12px 16px 14px;border-top:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{min-height:36px;padding:4px 12px;border:2px solid var(--line);border-radius:99px;background:var(--paper);font-size:13px;font-weight:700}.chips button:hover{border-color:var(--b)}
+textarea{width:100%;min-height:96px;max-height:40vh;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);font-size:16px;line-height:1.55;resize:vertical}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}.row label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}.row input{width:20px;height:20px;accent-color:var(--b)}
+.row .go{margin-left:auto;min-width:120px}
+.note{font-size:13px;color:var(--soft)}
+.err{color:var(--b);font-size:14px;font-weight:700}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.staff{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.hist{max-height:260px}.chat{min-height:0}.msgs{max-height:none}}
+@media(prefers-reduced-motion:no-preference){.dot{display:inline-block;animation:dt 1s infinite}.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}}
+@keyframes dt{50%{opacity:.2}}
+</style></head><body data-brand="OUTSIDE">
+<div class="wrap">
+<nav aria-label="브랜드 고르기"><span>브랜드</span><button id="bWOC" data-b="WOC" aria-pressed="false">WOC.mag</button><button id="bOUT" data-b="OUTSIDE" aria-pressed="true">OUTSIDE.HAKU</button></nav>
+<div class="card top"><h1>하쿠 AI OFFICE 질문방</h1><span class="badge" id="badge">OUTSIDE.HAKU</span><p>비서를 고르고 바로 물어보세요. 질문과 답은 브랜드 › 비서 › 날짜별로 남아요.</p></div>
+<div class="grid">
+<div class="side">
+<section class="win"><header><span id="staffT">콘텐츠부 비서</span></header><div class="staff" id="staff"></div></section>
+<section class="win"><header><span id="histT">지난 질문</span></header><div class="hist" id="hist"><p class="empty">불러오는 중이에요.</p></div></section>
+</div>
+<section class="win chat">
+<header><span id="chatT">질문하기</span><span id="save" class="note" style="color:#fff"></span></header>
+<div class="chead"><span id="pImg"></span><div><h2 id="pName"></h2><p id="pJob"></p></div><button class="btn new" id="newB">새 질문</button></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="ask" id="form">
+<div class="chips" id="chips"></div>
+<label for="q" class="note">질문 (Ctrl+Enter로 보내기)</label>
+<textarea id="q" placeholder="예: 양양 웨케이션 둘째 밤 릴스 캡션 써줘"></textarea>
+<div class="row"><label id="webL" hidden><input type="checkbox" id="web"> 웹 검색으로 최신 자료 찾기</label><span class="note" id="status"></span><button class="btn go" id="send" type="submit">보내기</button></div>
+<p class="err" id="err" hidden></p>
+</form>
+</section>
+</div>
+<p class="note" style="margin-top:12px">답은 각 비서의 업무 지침과 브랜드 기준 문서를 바탕으로 Claude가 써요. 확인되지 않은 경험과 숫자는 [확인 필요]로 남겨요. 질문 기록은 하쿠 계정에만 보이고, 다른 사람에게는 보이지 않아요.</p>
+</div>
+<script>
+{
+const STAFF=/*STAFF*/[];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BR={WOC:{name:'WOC.mag',staff:'콘텐츠제작부 · 리서치부 비서'},OUTSIDE:{name:'OUTSIDE.HAKU',staff:'콘텐츠부 비서'}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dlabel=k=>{const t=dkey(Date.now()),y=dkey(Date.now()-864e5);if(k===t)return '오늘';if(k===y)return '어제';const[a,b,c]=k.split('-');return `${+b}월 ${+c}일`};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+let ls={};try{ls=JSON.parse(localStorage.getItem('ask-ui')||'{}')}catch(e){}
+const st={brand:ls.brand||'OUTSIDE',who:ls.who||{},threads:[],cur:null,busy:false,loaded:false};
+const memo=()=>{try{localStorage.setItem('ask-ui',JSON.stringify({brand:st.brand,who:st.who}))}catch(e){}};
+const staffOf=b=>STAFF.filter(s=>s.brand===b);
+const me=()=>STAFF.find(s=>s.id===st.who[st.brand])||staffOf(st.brand)[0];
+
+// 저장소: Claude 계정(db) 우선, 안 되면 이 브라우저(localStorage)
+let db=null,uid=null,mode='local';
+const LK='ask-threads';
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}};
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(st.threads))}catch(e){}};
+async function put(th){
+  if(mode==='db'){let o=JSON.parse(JSON.stringify(th));while(JSON.stringify(o).length>240000&&o.msgs.length>2)o.msgs.splice(0,2);await db.doc(`data/users/${uid}/${th.id}`).set(o)}
+  else saveLocal();
+}
+async function del(id){if(mode==='db')await db.doc(`data/users/${uid}/${id}`).delete();else saveLocal()}
+
+function md(s){
+  const L=esc(s).split('\n');let h='',ul=false,pre=false,tb=false;
+  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const close=()=>{if(ul){h+='</ul>';ul=false}if(tb){h+='</table>';tb=false}};
+  for(const r of L){
+    if(/^```/.test(r)){if(pre){h+='</pre>';pre=false}else{close();h+='<pre>';pre=true}continue}
+    if(pre){h+=r+'\n';continue}
+    if(/^\s*\|.*\|\s*$/.test(r)){if(/^\s*\|[\s:|-]+\|\s*$/.test(r))continue;if(ul){h+='</ul>';ul=false}if(!tb){h+='<table>';tb=true}h+='<tr>'+r.trim().slice(1,-1).split('|').map(c=>'<td>'+inl(c.trim())+'</td>').join('')+'</tr>';continue}
+    let m;
+    if(m=r.match(/^#{1,6}\s+(.*)/)){close();h+='<h4>'+inl(m[1])+'</h4>';continue}
+    if(m=r.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/)){if(tb){h+='</table>';tb=false}if(!ul){h+='<ul>';ul=true}h+='<li>'+inl(m[1])+'</li>';continue}
+    close();if(r.trim())h+='<p>'+inl(r)+'</p>';
+  }
+  if(pre)h+='</pre>';close();return h;
+}
+
+function renderBrand(){
+  document.body.dataset.brand=st.brand;
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.b===st.brand);
+  $('badge').textContent=BR[st.brand].name;$('staffT').textContent=BR[st.brand].staff;
+  const w=me();
+  $('staff').innerHTML=staffOf(st.brand).map(s=>`<button class="who" data-id="${s.id}" aria-pressed="${s.id===w.id}"><img src="img/${s.id}.png" alt=""><span><b>${esc(s.name)}</b><small>${esc(s.job)}</small></span></button>`).join('');
+  $('pImg').innerHTML=`<img src="img/${w.id}.png" alt="">`;$('pName').textContent=w.name;$('pJob').textContent=w.job+' · '+BR[st.brand].name;
+  $('chatT').textContent=`${BR[st.brand].name} ${w.name}에게 질문하기`;
+  $('chips').innerHTML=w.ex.map(x=>`<button type="button" data-x="${esc(x)}">${esc(x.replace(/:\s*$/,''))}</button>`).join('');
+  $('webL').hidden=!(webOK);$('web').checked=webOK&&w.web;
+  renderHist();renderMsgs();
+}
+function renderHist(){
+  const w=me(),list=st.threads.filter(t=>t.brand===st.brand&&t.who===w.id).sort((a,b)=>b.updated-a.updated);
+  $('histT').textContent=`${w.name} · 지난 질문 ${list.length}개`;
+  if(!st.loaded){$('hist').innerHTML='<p class="empty">불러오는 중이에요.</p>';return}
+  if(!list.length){$('hist').innerHTML='<p class="empty">아직 질문이 없어요. 오른쪽에서 첫 질문을 보내 보세요.</p>';return}
+  let h='',last='';
+  for(const t of list){const k=dkey(t.created);if(k!==last){h+=`<h3>${dlabel(k)}</h3>`;last=k}
+    h+=`<div class="th${st.cur===t.id?' on':''}"><button class="o" data-t="${t.id}"><b>${esc(t.title)}</b><small>${hm(t.created)} · 주고받은 말 ${t.msgs.length}개</small></button><button class="x" data-del="${t.id}" aria-label="이 질문 지우기">×</button></div>`}
+  $('hist').innerHTML=h;
+}
+function curT(){return st.threads.find(t=>t.id===st.cur&&t.brand===st.brand&&t.who===me().id)}
+function renderMsgs(){
+  const w=me(),t=curT(),box=$('msgs');
+  if(!t){box.innerHTML=`<div class="hello"><b>${esc(w.name)}에게 무엇이든 물어보세요</b>${esc(BR[st.brand].name)} 기준과 ${esc(w.job)} 지침에 맞춰 답해요. 위 예시를 누르면 질문 칸에 들어가요.</div>`;return}
+  box.innerHTML=t.msgs.map((m,i)=>m.role==='user'?`<div class="m me">${esc(m.text)}</div>`:
+    `<div class="m ai"><img src="img/${t.who}.png" alt=""><div class="tx">${m.text?md(m.text):'<span class="wait">생각하는 중<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>'}${m.text&&!m.live?`<div class="tools"><button type="button" data-copy="${i}">복사</button>${(m.src||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,6).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:''}</div></div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+let sample=null,webOK=false;
+function buildPrompt(w,t){
+  const sys=`너는 하쿠 AI OFFICE의 ${BR[w.brand].name} ${w.name}(${w.job})다. 대표 하쿠가 묻는 말에 아래 업무 지침과 기준 문서대로 답한다.
+- 쉬운 한국어로, 하쿠에게 말하듯 '-요'체로 답한다. 결과물(캡션, 원고, 기획표 등)은 바로 복사해 쓸 수 있게 코드 블록이나 표로 준다.
+- 확인되지 않은 경험, 숫자, 계정, 일정은 지어내지 말고 [확인 필요: …]로 비워 두고, 끝에 채울 것을 짧게 묻는다.
+- 이 질문방에서는 파일 저장, 노션, 접속 키, 다른 비서 호출을 할 수 없다. 지침이 파일 저장이나 다른 비서를 말하면 결과를 답에 바로 쓰고, 다음에 누구에게 넘기면 좋은지만 한 줄로 알려 준다.
+- 웹 검색 결과를 쓰면 출처를 밝힌다. 검색하지 않았으면 최신 정보라고 말하지 않는다.
+- 다른 브랜드의 기준을 섞지 않는다. 오늘은 ${dkey(Date.now())}이다.
+
+${w.guide}`;
+  const msgs=t.msgs.filter(m=>m.text).map(m=>({role:m.role,content:m.text}));
+  msgs[0]={role:'user',content:sys+'\n\n---\n하쿠의 질문:\n'+msgs[0].content};
+  return msgs;
+}
+async function ask(text){
+  const w=me();let t=curT();const now=Date.now();
+  if(!t){t={id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),brand:st.brand,who:w.id,title:text.split('\n')[0].slice(0,60),created:now,updated:now,msgs:[]};st.threads.push(t);st.cur=t.id}
+  t.msgs.push({role:'user',text,t:now});const a={role:'assistant',text:'',live:true,t:now};t.msgs.push(a);t.updated=now;
+  st.busy=true;$('send').disabled=true;$('err').hidden=true;$('q').value='';renderHist();renderMsgs();
+  const useWeb=webOK&&$('web').checked;
+  try{
+    const r=await sample(buildPrompt(w,{msgs:t.msgs.slice(0,-1)}),{cache:false,modelTier:'default',...(useWeb?{webSearch:true}:{}),onText:({text})=>{a.text=text==='Thinking...'?'':text;renderMsgs()}});
+    a.text=r.text||a.text;if(r.sources)a.src=r.sources;if(r.truncated)a.text+='\n\n(답이 길어서 여기서 끊겼어요. "이어서 써줘"라고 보내 주세요.)';
+  }catch(e){
+    t.msgs.pop();t.msgs.pop();if(!t.msgs.length){st.threads=st.threads.filter(x=>x!==t);st.cur=null}
+    $('q').value=text;$('err').hidden=false;
+    $('err').textContent=e&&e.code==='rate_limited'?'잠시 질문이 많았어요. 조금 뒤에 다시 보내 주세요.':e&&e.code==='not_granted'?'Claude에게 묻기를 허락해야 답할 수 있어요.':'답을 받지 못했어요. 다시 보내 주세요.'+(e&&e.message?' ('+e.message+')':'');
+  }
+  delete a.live;st.busy=false;$('send').disabled=!sample;renderHist();renderMsgs();
+  if(t.msgs.length){$('save').textContent='저장 중…';try{await put(t);$('save').textContent=mode==='db'?'계정에 저장됨':'이 브라우저에 저장됨'}catch(e){$('save').textContent='저장 못 함';}}
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.b){st.brand=b.dataset.b;st.cur=null;memo();renderBrand()}
+  else if(b.classList.contains('who')){st.who[st.brand]=b.dataset.id;st.cur=null;memo();renderBrand()}
+  else if(b.dataset.x!==undefined){const q=$('q');q.value=b.dataset.x;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  else if(b.dataset.t){st.cur=b.dataset.t;renderHist();renderMsgs()}
+  else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='지울까요?';b.style.width='auto';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.style.width=''}},3000);return}
+    const id=b.dataset.del;st.threads=st.threads.filter(t=>t.id!==id);if(st.cur===id)st.cur=null;renderHist();renderMsgs();try{await del(id)}catch(e){}}
+  else if(b.id==='newB'){st.cur=null;renderHist();renderMsgs();$('q').focus()}
+  else if(b.dataset.copy){const t=curT();try{await navigator.clipboard.writeText(t.msgs[+b.dataset.copy].text);b.textContent='복사됨'}catch(err){b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='복사',1500)}
+});
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value.trim();if(v&&sample&&!st.busy)ask(v)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('form').requestSubmit()}});
+
+st.threads=loadLocal();
+$('send').disabled=true;$('status').textContent='Claude와 연결하는 중…';
+renderBrand();
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){$('status').textContent='Claude 안에서 열어야 질문할 수 있어요.';st.loaded=true;renderHist();return}
+  const[sm,d,u]=await Promise.all([c.use('sample'),c.use('db'),c.use('user')]);
+  sample=sm;
+  if(sample){$('status').textContent='';$('send').disabled=false;try{webOK=!!(await sample.limits()).webSearch}catch(e){}renderBrand()}
+  else $('status').textContent='지금은 Claude에게 물을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.';
+  try{uid=u?await u.id():null}catch(e){}
+  if(d&&uid){
+    db=d;mode='db';const local=st.threads.slice();let first=true;
+    const tm=setTimeout(()=>{if(!st.loaded){st.loaded=true;$('save').textContent='기록을 아직 못 불러왔어요';renderHist()}},10000);
+    db.collection('data/users/'+uid).onSnapshot(s=>{
+      const remote=s.docs.map(x=>({...x.data(),id:x.id}));
+      const live=st.threads.filter(t=>t.msgs.some(m=>m.live));
+      st.threads=[...remote.filter(r=>!live.some(l=>l.id===r.id)),...live];
+      if(!s.metadata.fromCache){clearTimeout(tm);st.loaded=true;
+        if(first){first=false;const miss=local.filter(l=>!remote.some(r=>r.id===l.id));
+          if(miss.length){st.threads.push(...miss);(async()=>{for(const t of miss){try{await put(t)}catch(e){}}try{localStorage.removeItem(LK)}catch(e){}})()}}}
+      if(!st.busy){renderHist();renderMsgs()}else renderHist();
+    },err=>{clearTimeout(tm);st.loaded=true;$('save').textContent='기록을 불러오지 못했어요';renderHist()});
+  }else{st.loaded=true;$('save').textContent='이 브라우저에만 저장돼요';renderHist()}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
