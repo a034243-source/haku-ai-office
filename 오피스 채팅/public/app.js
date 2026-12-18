@@ -31,8 +31,11 @@
   // ---- 입장 화면 ----
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('office-me') || '{}'); } catch (e) {}
-  let pick = AVATARS.some(a => a.id === saved.avatar) ? saved.avatar : 'sawon';
-  $('name').value = saved.name || '';
+  // 하쿠는 직원과 겹치지 않는 '동그란 안경' 캐릭터로, 이름은 항상 하쿠로 시작해요
+  let pick = ['juim', 'rjuim'].includes(saved.avatar) ? saved.avatar : 'juim'; // 직원 6명 캐릭터는 고른 적이 있어도 쓰지 않아요
+  $('name').value = '하쿠';
+  const goLabel = () => { const n = $('name').value.trim(); $('goBtn').textContent = n ? `${n}로 입장하기` : '입장하기'; };
+  $('name').addEventListener('input', goLabel);
   $('avs').innerHTML = AVATARS.map(a => `<button type="button" data-av="${a.id}" aria-pressed="${a.id === pick}" aria-label="${esc(a.name)}"><img src="${face(a.id)}" alt=""><span>${esc(a.name)}</span></button>`).join('');
   AVATARS.forEach(a => DRAW.sheet(a.id)); // 걷기 그림 미리 불러오기
   $('avs').addEventListener('click', e => {
@@ -62,7 +65,7 @@
   (async () => {
     let t = null; try { t = sessionStorage.getItem('office-token'); } catch (e) {}
     if (t) { try { const u = await api('ping', { token: t }); return start({ token: t, me: u }); } catch (e) {} }
-    $('name').focus();
+    $('goBtn').focus();
   })();
 
   // ---- 실시간 소식 ----
