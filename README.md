@@ -11,7 +11,8 @@
 | 폴더와 파일 | 내용 |
 |---|---|
 | `report.html` | 가장 최근 조사 보고서 웹페이지 |
-| `하쿠 AI OFFICE.html` | 비서 여섯 명이 움직이는 사무실 화면 |
+| `하쿠 AI OFFICE.html` | WOC.mag 사무실 화면 (맨 위에서 브랜드를 고르면 OUTSIDE.HAKU로 넘어가요) |
+| `OUTSIDE.HAKU OFFICE.html` | OUTSIDE.HAKU 베이스캠프 화면 |
 | `비서 설치 파일` | Claude에 추가하는 비서 (WOC 6개 `woc-*`, OUTSIDE.HAKU 2개 `outside-*`) |
 | `OUTSIDE.HAKU` | @outside.haku 주간 기획과 원고 |
 | `리서치부` | 자료 모으기 도구, 모은 신호, 보고서 원본 |
