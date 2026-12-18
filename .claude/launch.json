@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "office-chat",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["오피스 채팅/server.js"],
+      "port": 3300
+    }
+  ]
+}
