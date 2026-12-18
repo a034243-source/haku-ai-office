@@ -48,6 +48,9 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;co
 .rows li{display:grid;grid-template-columns:66px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:baseline}.rows li:first-child{border:0}.rows time{font-weight:700;font-variant-numeric:tabular-nums}.rows small{display:block;color:var(--soft);font-size:13px}
 .st{font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:99px;border:1.5px solid var(--ink);white-space:nowrap}.st.a{background:#d9eadf}.st.b{background:#fff}.st.c{background:#f7e2b4}
 .foot{margin-top:12px}
+.rows .end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.chk{min-height:36px;padding:2px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--red);color:#fff;font-weight:900;font-size:13px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink)}.chk:hover{background:#b33522}.chk:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}.chk.ok{background:#fff;color:var(--green);border-color:var(--green);box-shadow:none}
+.ms{display:grid;gap:10px;margin-top:6px}.ms section{border:1.5px solid var(--line);border-radius:10px;padding:10px 13px;background:#fff}.ms section>b{display:block;font-size:12.5px;color:var(--soft)}.ms h4{margin:2px 0 4px;font-size:16px;line-height:1.45;white-space:pre-line}.ms p{font-size:14.5px;line-height:1.7;white-space:pre-line}.ms ul{display:grid;gap:3px;margin-top:4px}.ms li{font-size:14.5px;line-height:1.6;padding-left:12px;position:relative}.ms li:before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--soft)}
+.capt{background:var(--cream);border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.75;white-space:pre-line}.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:sticky;bottom:-14px;background:#fff;padding:10px 0 14px;border-top:1px solid var(--line)}.mact .btn{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.mact .btn.go{color:#fff}
 dialog{width:min(560px,calc(100vw - 28px));max-height:88vh;padding:0;border:2px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 rgba(23,33,30,.35);overflow:auto}dialog::backdrop{background:rgba(23,33,30,.5)}dialog .win{border:0;box-shadow:none;border-radius:0}
 .x{border:2px solid currentColor;background:none;border-radius:8px;min-width:36px;height:36px;font-weight:900;color:inherit}
 .who{display:flex;gap:16px;align-items:center;margin-bottom:12px}.who img{width:120px;height:120px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}.who h2{font-size:21px;line-height:1.35}
@@ -80,8 +83,11 @@ const P={
 const IDS=['sawon','juim','daeri','rsawon','rjuim','rdaeri'];
 const tick=()=>{const d=new Date();$('ck').textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});$('dt').textContent=`${md(d)} ${WD[d.getDay()]}요일`};tick();setInterval(tick,5000);
 {const n=Math.round((day('2027-01-01')-T0())/864e5);$('bt').textContent=n>0?'WOC.mag 창간까지':'WOC.mag';$('dd').textContent=n>0?'D-'+n:n?`창간 ${-n+1}일째`:'창간일';$('bn').textContent=ahead[0]?`다음 글 ${md(ahead[0].date)}`:'편성표를 확인해요'}
-const row=(r,s,c,l)=>`<li><time>${day(r.date).getMonth()+1}.${day(r.date).getDate()} ${WD[day(r.date).getDay()]}</time><span>${esc(r.t)}<small>${esc(s)}</small></span><span class="st ${c}">${l}</span></li>`;
-$('nx').innerHTML=ahead.slice(0,5).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st)).join('')||'<li>남은 글이 없어요.</li>';
+const row=(r,s,c,l,x='')=>`<li><time>${day(r.date).getMonth()+1}.${day(r.date).getDate()} ${WD[day(r.date).getDay()]}</time><span>${esc(r.t)}<small>${esc(s)}</small></span><span class="end"><span class="st ${c}">${l}</span>${x}</span></li>`;
+// 다음에 나갈 글: 원고 완료 옆 체크하기
+const OKM={},OK={get:d=>{if(d in OKM)return OKM[d];try{return localStorage.getItem('woc-ok-'+d)==='1'}catch{return false}},set:(d,v)=>{OKM[d]=v;try{v?localStorage.setItem('woc-ok-'+d,'1'):localStorage.removeItem('woc-ok-'+d)}catch{}}};
+const chkBtn=r=>`<button type="button" class="chk${OK.get(r.date)?' ok':''}" data-ms="${r.date}" aria-label="${md(r.date)} ‘${esc(r.t)}’ 원고 ${OK.get(r.date)?'다시 보기 (확인함)':'확인하기'}">${OK.get(r.date)?'✓ 확인함':'체크하기'}</button>`;
+const drawNx=()=>{$('nx').innerHTML=ahead.slice(0,5).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st,r.st==='완료'?chkBtn(r):'')).join('')||'<li>남은 글이 없어요.</li>'};drawNx();
 $('ck2').innerHTML=[...check,...research].sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(r=>row(r,r.memo||'',r.st==='완료'?'b':'c',r.st==='완료'?'확인':'조사')).join('')||'<li>확인할 것이 없어요.</li>';
 // 복사
 const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
@@ -90,6 +96,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!
 // 프로필
 const D=$('dlg');function open(k){const e=P[k];D.innerHTML=`<div class="win" style="--c:${k[0]=='r'?'var(--navy)':'var(--green)'};--t:#fff"><header><span>직원 프로필</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><div class="who"><img src="${IMG[k]}" alt=""><div><h2 id="dn">${e.n}</h2><p>${e.d}</p></div></div><h3>Claude에 붙여 넣을 지시문</h3><div class="stack">${e.o.map(o=>cp(e.c+', '+o)).join('')}</div><h3>${e.h}</h3><ul class="li">${e.l.map(x=>`<li>${esc(x.t)}<small>${esc(x.s||'')}</small></li>`).join('')||'<li>지금은 없어요.</li>'}</ul></div></div>`;D.querySelector('.x').onclick=()=>D.close();D.showModal()}
 D.onclick=e=>{if(e.target===D)D.close()};{const V=$('doc');$('rd').onclick=()=>V.showModal();V.querySelector('.x').onclick=()=>V.close();V.onclick=e=>{if(e.target===V)V.close()}}
+// 원고 확인 창: WOC 편집실의 원고를 불러와 보여줘요
+const ROOM='https://a034243-source.github.io/WOC.mag/';let roomData=null;
+const loadRoom=()=>roomData||(roomData=fetch(ROOM,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(h=>{const d=new DOMParser().parseFromString(h,'text/html').getElementById('data');return JSON.parse(d.textContent).posts}).catch(e=>{roomData=null;throw e}));
+const slug=d=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][day(d).getMonth()]+'-'+day(d).getDate();
+async function openMs(date){const r=rows.find(x=>x.date===date),link=ROOM+'#'+slug(date),who=document.activeElement;
+ const frame=inner=>{D.innerHTML=`<div class="win" style="--c:var(--green);--t:#fff"><header><span>원고 확인 · ${md(date)} ${WD[day(date).getDay()]}요일</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><p class="muted">${esc(r.ax)} · ${esc(r.len)}</p><h2 id="dn" style="font-size:20px;line-height:1.4;margin:2px 0 10px">${esc(r.t)}</h2>${inner}<div class="mact"><button type="button" class="btn go" id="msok" aria-pressed="${OK.get(date)}">${OK.get(date)?'✓ 확인함 (누르면 취소)':'확인했어요'}</button><a class="btn" href="${link}" target="_blank" rel="noopener">편집실에서 열기</a></div></div></div>`;
+  D.querySelector('.x').onclick=()=>D.close();$('msok').onclick=()=>{const v=!OK.get(date);OK.set(date,v);drawNx();D.close();who&&document.querySelector(`[data-ms="${date}"]`)?.focus()}};
+ frame('<p class="muted" role="status">원고를 불러오는 중이에요.</p>');if(!D.open)D.showModal();
+ let posts;try{posts=await loadRoom()}catch{frame(`<p class="lead">원고를 불러오지 못했어요.</p><p class="muted">인터넷 연결을 확인하거나 ‘편집실에서 열기’를 눌러 보세요.</p>`);return}
+ const p=posts.find(x=>x.month===day(date).getMonth()+1&&x.day===day(date).getDate());
+ if(!p||!p.cards.length){frame('<p class="lead">편집실에 아직 원고가 올라오지 않았어요.</p>');return}
+ const cards=p.cards.map((c,i)=>`<section><b>${i+1}장</b><h4>${esc(c.title||'')}</h4>${c.sub?`<p>${esc(c.sub)}</p>`:''}${c.body?`<p>${esc(c.body)}</p>`:''}${c.items?.length?`<ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>`).join('');
+ const chks=p.checks.filter(c=>c!=='없음');
+ frame(`<h3>카드 ${p.cards.length}장</h3><div class="ms">${cards}</div><h3>캡션</h3><div class="capt">${esc(p.caption)}</div>${chks.length?`<h3>올리기 전에 확인할 것</h3><ul class="li">${chks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b)openMs(b.dataset.ms)});
 const PH=['출근','자료 찾기','트렌드 확인','보고서 전달','전체 회의','대표 결재','원고 준비','올리기 전 확인','하루 정리'];const phase=i=>{$('ph').textContent=`${i+1}/${PH.length} ${PH[i]}`;$('pg').style.width=(i+1)/PH.length*100+'%'};
 // 결재함
 const order=r=>`WOC 사원, ${md(r.date)} '${r.t}' 카드뉴스 원고 써줘`;
