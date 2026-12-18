@@ -1,6 +1,8 @@
 // WOC.mag·OUTSIDE.HAKU 직원 6명 출근 프로그램. (WOC.mag는 사원·대리만, 주임은 없어요)
-// 직원은 사람과 같은 주소로 입장하고(kind: 'ai'), 자기 브랜드 사무실 책상에 앉아 있다가
-// 이름을 부르거나(예: "OUTSIDE 사원, 캡션 써줘") 옆에 가서 말을 걸면 자기 업무 지침(SKILL.md)대로 답해요.
+// 직원은 사람과 같은 주소로 입장하고(kind: 'ai'), 자기 자리·커피바·동료 자리를 오가며 일해요.
+// - 하쿠와 이야기하는 건 주로 대리예요. 이름을 안 불러도 대리가 하쿠 옆으로 와서 답해요.
+// - 사원은 이름을 콕 집어 불렀을 때만, 결과물 위주로 짧게 답해요.
+// - "회의"라고 하면 대리 셋이 대표실 회의 테이블로 모여 돌아가며 의견을 내요. "회의 끝"이면 흩어져요.
 //
 // 켜기:  node staff.js
 // 답은 이 컴퓨터의 Claude Code(로그인한 계정)로 만들어요. 아래 둘 중 하나가 필요해요.
@@ -10,22 +12,36 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
+const WORLD = require('./public/world.js');
 
 const BASE = process.env.OFFICE_URL || 'http://localhost:3300';
 const SKILLS = path.join(__dirname, '..', '수정용 원본', '비서');
 const MODEL = process.env.STAFF_MODEL || 'claude-sonnet-5-5';
 const CHUNK = 1400;      // 채팅 한 번에 보내는 글자 수
-const NEAR = 2.2;        // 이만큼 가까이서 말하면 이름을 안 불러도 답해요
+const NEAR = 2.2;        // 이만큼 가까이서 말하면 이름을 안 불러도 답해요 (대리만)
+const STEP = .24, TICK = 90;   // 걷는 속도: TICK ms마다 STEP 칸
 
-// id(캐릭터), 이름표, 폴더, 브랜드, 부서, 직급, 앉는 자리, 웹 검색
+// id(캐릭터), 이름표, 폴더, 브랜드, 부서, 직급, 내 자리, 웹 검색
 const STAFF = [
-  ['sawon',  'WOC 콘텐츠 사원',  'woc-content-sawon',   'woc',     '콘텐츠', '사원', 4.0, 13.3, false],
-  ['daeri',  'WOC 콘텐츠 대리',  'woc-content-daeri',   'woc',     '콘텐츠', '대리', 6.9, 13.3, false],
-  ['rsawon', 'WOC 리서치 사원',  'woc-research-sawon',  'woc',     '리서치', '사원', 4.0, 16.7, true],
-  ['rdaeri', 'WOC 리서치 대리',  'woc-research-daeri',  'woc',     '리서치', '대리', 6.9, 16.7, true],
-  ['osawon', 'OUTSIDE 사원',     'outside-content-sawon', 'outside', '콘텐츠', '사원', 14.0, 13.4, false],
-  ['odaeri', 'OUTSIDE 대리',     'outside-content-daeri', 'outside', '콘텐츠', '대리', 16.6, 13.4, false],
-].map(([avatar, name, folder, brand, dept, rank, x, y, web]) => ({ avatar, name, folder, brand, dept, rank, x, y, web, busy: false, queue: [] }));
+  ['sawon',  'WOC 콘텐츠 사원',  'woc-content-sawon',   'woc',     '콘텐츠', '사원', 4.4, 13.35, false],
+  ['daeri',  'WOC 콘텐츠 대리',  'woc-content-daeri',   'woc',     '콘텐츠', '대리', 7.3, 13.35, false],
+  ['rsawon', 'WOC 리서치 사원',  'woc-research-sawon',  'woc',     '리서치', '사원', 4.4, 16.65, true],
+  ['rdaeri', 'WOC 리서치 대리',  'woc-research-daeri',  'woc',     '리서치', '대리', 7.3, 16.65, true],
+  ['osawon', 'OUTSIDE 사원',     'outside-content-sawon', 'outside', '콘텐츠', '사원', 14.0, 13.35, false],
+  ['odaeri', 'OUTSIDE 대리',     'outside-content-daeri', 'outside', '콘텐츠', '대리', 16.6, 13.35, false],
+].map(([avatar, name, folder, brand, dept, rank, x, y, web]) => ({ avatar, name, folder, brand, dept, rank, home: { x, y }, x, y, web, busy: false, queue: [], walkId: 0, hold: 0 }));
+const byAv = id => STAFF.find(s => s.avatar === id);
+
+// 돌아다니는 곳 (모두 빈 바닥). 대리는 대표실에도 들러요.
+const SPOTS = {
+  lounge: [{ x: 5.2, y: 1.5 }, { x: 8.15, y: 1.45 }, { x: .6, y: 1.45 }, { x: 9.2, y: 6.6 }, { x: 2.0, y: 5.0 }],
+  woc: [{ x: 1.2, y: 11.6 }, { x: 9.6, y: 12.6 }, { x: 5.9, y: 17.2 }],
+  outside: [{ x: 19.3, y: 14.1 }, { x: 20.7, y: 14.4 }, { x: 20.4, y: 13.1 }, { x: 14.8, y: 16.4 }],
+  ceo: [{ x: 20.3, y: 7.6 }, { x: 13.3, y: 4.6 }],
+};
+// 대리 회의 자리 (회의 테이블 북쪽, 하쿠 책상과 테이블 사이)
+const MEETING = { rdaeri: { x: 15.2, y: 5.0 }, daeri: { x: 16.95, y: 5.0 }, odaeri: { x: 18.7, y: 5.0 } };
+const MEET_ORDER = ['rdaeri', 'odaeri', 'daeri'];   // 마지막 WOC 콘텐츠 대리가 정리해요
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function post(p, body) {
@@ -49,6 +65,9 @@ function guide(s) {
 - 채팅이므로 인사나 군더더기 없이 바로 답한다. 원고·기획안처럼 결과물을 달라고 하면 결과물 전체를 준다.
 - 마크다운 표나 큰 제목(#)은 쓰지 않는다. 줄바꿈과 짧은 목록(-)만 쓴다.
 - 쉬운 한국어로 쓴다.
+${s.rank === '대리'
+    ? '- 하쿠와 주로 이야기하는 사람은 너(대리)다. 사원 몫의 결과물(캡션·원고 등)이 필요하면 사원에게 넘기지 말고 네가 직접 완성해서 준다.\n- 하쿠가 정해야 할 것이 있으면 마지막 줄에 짧게 묻는다.'
+    : '- 너는 사원이다. 말은 최소한으로 한다. 인사·설명·되묻기·의견 없이 요청받은 결과물만 준다. 결과물이 아닌 질문에는 한두 문장으로만 답한다.'}
 
 <업무 지침>
 ${body}
@@ -101,29 +120,88 @@ async function askApi(system, prompt, web) {
 const ask = (s, p, w) => process.env.ANTHROPIC_API_KEY ? askApi(s, p, w) : askCli(s, p, w);
 
 // ── 누구에게 한 말인지 ───────────────────────────────────────
+// 사원은 '사원'이라고 콕 집어 부를 때만. 그 밖에는 대리가 받아요.
 const norm = t => t.replace(/\s+/g, '').toLowerCase();
-function addressed(text) {
+const lastDaeri = new Map();   // 사람 id -> 마지막으로 이야기한 대리
+function addressed(text, from) {
   const t = norm(text);
-  const rank = ['사원', '대리'].find(r => t.includes(r));
-  if (!rank) return null;
-  const outside = /outside|아웃사이드|오하쿠/.test(t);
-  const research = /리서치|조사/.test(t);
-  return STAFF.find(s => s.rank === rank && (outside ? s.brand === 'outside' : s.brand === 'woc' && (research ? s.dept === '리서치' : s.dept === '콘텐츠')
-  )) || null;
+  const outside = /outside|아웃사이드|오하쿠/.test(t), research = /리서치|조사/.test(t), woc = /woc|매거진/.test(t);
+  const pick = rank => STAFF.find(s => s.rank === rank && (outside ? s.brand === 'outside' : s.brand === 'woc' && (research ? s.dept === '리서치' : s.dept === '콘텐츠')));
+  if (t.includes('사원')) return pick('사원');
+  if (t.includes('대리') || outside || research || woc) {
+    if (!outside && !research && !woc && lastDaeri.get(from)) return lastDaeri.get(from); // "대리"만 부르면 이야기하던 대리
+    return pick('대리');
+  }
+  return null;
+}
+const isMeeting = t => /회의/.test(t) && !/회의(를)?\s*(끝|마치|마칠|종료|그만)/.test(t);
+const endsMeeting = t => /회의(를)?\s*(끝|마치|마칠|종료|그만)/.test(t);
+
+// ── 걷기 ──────────────────────────────────────────────────────
+// 서버는 벽·가구를 확인해요. 여기서는 길을 찾아 조금씩 나눠 걸어요. 새로 걷기 시작하면 이전 걷기는 멈춰요.
+async function walkTo(s, to) {
+  const id = ++s.walkId;
+  const pts = WORLD.route(s, to);
+  for (const p of pts) {
+    while (Math.hypot(p.x - s.x, p.y - s.y) > .02) {
+      if (s.walkId !== id) return false;
+      const d = Math.hypot(p.x - s.x, p.y - s.y), k = Math.min(1, STEP / d);
+      try { const r = await post('move', { token: s.token, x: s.x + (p.x - s.x) * k, y: s.y + (p.y - s.y) * k }); if (r.x === s.x && r.y === s.y) break; s.x = r.x; s.y = r.y; }
+      catch (e) { return false; }
+      await wait(TICK);
+    }
+  }
+  return s.walkId === id;
+}
+async function face(s, dx, dy) { try { const r = await post('move', { token: s.token, x: s.x + dx, y: s.y + dy }); s.x = r.x; s.y = r.y; } catch (e) {} }
+
+// 말 건 사람 옆 빈자리 (사람 주변 1.2칸 안에서 나와 가까운 쪽)
+function beside(s, u) {
+  let best = null, bd = 1e9;
+  for (let a = 0; a < 16; a++) {
+    const x = u.x + Math.cos(a / 16 * Math.PI * 2) * 1.2, y = u.y + Math.sin(a / 16 * Math.PI * 2) * 1.2;
+    if (WORLD.hits(x, y)) continue;
+    const d = Math.hypot(x - s.x, y - s.y); if (d < bd) { bd = d; best = { x, y }; }
+  }
+  return best;
+}
+
+// 평소: 자리에서 일하다가 가끔 커피바·동료 자리·다른 곳에 다녀와요
+async function life(s) {
+  await wait(2000 + Math.random() * 6000);
+  for (;;) {
+    if (s.busy || s.meeting || Date.now() < s.hold) { await wait(1500); continue; }
+    const atHome = Math.hypot(s.x - s.home.x, s.y - s.home.y) < .3;
+    let to;
+    if (!atHome && Math.random() < .55) to = s.home;
+    else {
+      const pool = [...SPOTS.lounge, ...SPOTS[s.brand], ...STAFF.filter(o => o !== s && o.brand === s.brand).map(o => ({ x: o.home.x + .6, y: o.home.y + .35 }))];
+      if (s.rank === '대리') pool.push(...SPOTS.ceo);
+      to = pool[Math.floor(Math.random() * pool.length)];
+      to = { x: to.x + (Math.random() - .5) * .4, y: to.y + (Math.random() - .5) * .3 };
+    }
+    await walkTo(s, to);
+    const home = Math.hypot(s.x - s.home.x, s.y - s.home.y) < .3;
+    if (home) await face(s, 0, -.01);   // 자리에서는 책상을 봐요
+    await wait(home ? 18000 + Math.random() * 25000 : 5000 + Math.random() * 7000);
+  }
 }
 
 // ── 실행 ──────────────────────────────────────────────────────
 const people = new Map();   // id -> {name, kind, x, y}
 const history = [];         // 최근 채팅 (대화 맥락용)
+let meeting = null;         // { until } 회의 중이면
 
 async function main() {
   console.log(`오피스 채팅(${BASE})에 직원 6명이 출근해요. Claude: ${process.env.ANTHROPIC_API_KEY ? 'API 키' : CLAUDE}`);
   for (const s of STAFF) {
     s.system = guide(s);
-    const r = await post('join', { name: s.name, avatar: s.avatar, kind: 'ai', room: s.brand, x: s.x, y: s.y });
-    s.token = r.token; s.id = r.me.id;
+    const r = await post('join', { name: s.name, avatar: s.avatar, kind: 'ai', room: s.brand, x: s.home.x, y: s.home.y });
+    s.token = r.token; s.id = r.me.id; s.x = r.me.x; s.y = r.me.y;
     await wait(300);
   }
+  STAFF.forEach(s => life(s));
+  setInterval(() => { if (meeting && Date.now() > meeting.until) endMeeting(); }, 10e3);
   setInterval(() => STAFF.forEach(s => post('ping', { token: s.token }).catch(() => {})), 30e3);
 
   const st = await (await fetch(BASE + '/api/state')).json();
@@ -160,42 +238,102 @@ async function listen() {
 function onSay(m) {
   history.push(m); if (history.length > 30) history.shift();
   if (m.kind !== 'human') return;           // 직원끼리는 서로 답하지 않아요 (끝없는 대화 방지)
-  let s = addressed(m.text);
-  if (!s) {
-    const u = people.get(m.from); if (!u) return;
-    let best = null, bd = NEAR;
-    for (const x of STAFF) { const me = people.get(x.id) || x; const d = Math.hypot(me.x - u.x, me.y - u.y); if (d < bd) { bd = d; best = x; } }
-    s = best;
+  const u = people.get(m.from);
+  if (endsMeeting(m.text)) { if (meeting) endMeeting(); return; }
+  if (isMeeting(m.text) && !norm(m.text).includes('사원')) return startMeeting(m);   // "대리들 회의하자"
+  let s = addressed(m.text, m.from);
+  if (!s && meeting) return meetingRound(m);   // 회의 중에 이름 없이 한 말은 회의 안건이에요
+  if (!s && u) {   // 가까이 있는 대리
+    let bd = NEAR;
+    for (const x of STAFF) if (x.rank === '대리') { const d = Math.hypot(x.x - u.x, x.y - u.y); if (d < bd) { bd = d; s = x; } }
+  }
+  if (!s && u) {   // 같은 방에 다른 사람이 없으면, 이야기하던 대리(처음엔 WOC 콘텐츠 대리)가 받아요
+    const others = [...people.values()].filter(p => p.kind === 'human' && p.id !== u.id && WORLD.roomAt(p.x, p.y) === WORLD.roomAt(u.x, u.y));
+    if (!others.length) s = lastDaeri.get(m.from) || byAv('daeri');
   }
   if (!s) return;
+  if (s.rank === '대리') lastDaeri.set(m.from, s);
   s.queue.push(m); work(s);
 }
+
+function chunks(reply) {
+  const parts = [];
+  for (let rest = reply; rest.length; ) {
+    if (rest.length <= CHUNK) { parts.push(rest); break; }
+    let cut = rest.lastIndexOf('\n', CHUNK); if (cut < CHUNK * .5) cut = CHUNK;
+    parts.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+  }
+  return parts;
+}
+async function answer(s, system, prompt) {
+  try { return (await ask(system, prompt, s.web)) || '(빈 답이 나왔어요. 한 번만 다시 말씀해 주세요.)'; }
+  catch (e) {
+    console.error(s.name, e.message);
+    return e.message === 'LOGIN'
+      ? '지금은 답할 수 없어요. 직원 프로그램을 켠 컴퓨터에서 Claude Code 로그인이 필요해요. (README의 "직원 출근" 참고)'
+      : '답을 만드는 중에 문제가 생겼어요: ' + e.message;
+  }
+}
+async function speak(s, reply) { for (const p of chunks(reply)) { await post('say', { token: s.token, text: p }).catch(e => console.error(s.name, e.message)); await wait(400); } }
+const recent = (skip) => history.filter(h => h.id !== skip).slice(-12).map(h => `[${h.name}${h.kind === 'ai' ? '(AI)' : ''}] ${h.text}`).join('\n');
 
 async function work(s) {
   if (s.busy) return; s.busy = true;
   while (s.queue.length) {
     const m = s.queue.shift();
+    // 말 건 사람 옆으로 걸어가면서 답을 만들어요 (회의 중이면 자리에서)
+    const u = people.get(m.from), spot = !s.meeting && u && beside(s, u);
+    const walking = spot ? walkTo(s, spot).then(ok => ok && face(s, (u.x - s.x) * .01, (u.y - s.y) * .01)) : Promise.resolve();
     await post('typing', { token: s.token, on: true }).catch(() => {});
-    const ctx = history.filter(h => h.id !== m.id).slice(-12).map(h => `[${h.name}${h.kind === 'ai' ? '(AI)' : ''}] ${h.text}`).join('\n');
-    const prompt = `최근 채팅:\n${ctx || '(없음)'}\n\n지금 ${m.name} 님이 너에게 한 말:\n${m.text}\n\n${s.name}으로서 답해.`;
-    let reply;
-    try { reply = await ask(s.system, prompt, s.web); }
-    catch (e) {
-      reply = e.message === 'LOGIN'
-        ? '지금은 답할 수 없어요. 직원 프로그램을 켠 컴퓨터에서 Claude Code 로그인이 필요해요. (README의 "직원 출근" 참고)'
-        : '답을 만드는 중에 문제가 생겼어요: ' + e.message;
-      console.error(s.name, e.message);
-    }
-    if (!reply) reply = '(빈 답이 나왔어요. 한 번만 다시 말씀해 주세요.)';
-    const parts = [];
-    for (let rest = reply; rest.length; ) {
-      if (rest.length <= CHUNK) { parts.push(rest); break; }
-      let cut = rest.lastIndexOf('\n', CHUNK); if (cut < CHUNK * .5) cut = CHUNK;
-      parts.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
-    }
-    for (const p of parts) { await post('say', { token: s.token, text: p }).catch(e => console.error(s.name, e.message)); await wait(400); }
+    const prompt = `최근 채팅:\n${recent(m.id) || '(없음)'}\n\n지금 ${m.name} 님이 너에게 한 말:\n${m.text}\n\n${s.name}으로서 답해.`;
+    const [reply] = await Promise.all([answer(s, s.system, prompt), walking]);
+    await speak(s, reply);
   }
+  s.hold = Date.now() + 40e3;   // 답한 뒤 잠깐은 그 자리에 있어요 (이어서 이야기할 수 있게)
   s.busy = false;
+}
+
+// ── 대리 회의 ─────────────────────────────────────────────────
+async function startMeeting(m) {
+  const first = !meeting;
+  meeting = { until: Date.now() + 10 * 60e3 };
+  const ds = MEET_ORDER.map(byAv);
+  if (first) {
+    ds.forEach(s => { s.meeting = true; });
+    await Promise.all(ds.map(s => walkTo(s, MEETING[s.avatar]).then(() => face(s, 0, .01))));
+  }
+  return meetingRound(m);
+}
+async function meetingRound(m) {
+  meeting.until = Date.now() + 10 * 60e3;
+  if (meeting.running) { meeting.next = m; return; }
+  meeting.running = true;
+  const ds = MEET_ORDER.map(byAv), said = [];
+  for (const s of ds) {
+    s.busy = true;
+    await post('typing', { token: s.token, on: true }).catch(() => {});
+    const last = s === ds[ds.length - 1];
+    const prompt = `지금은 대표실에서 하는 대리 회의야. 참석: 하쿠(대표), WOC 리서치 대리, OUTSIDE 대리, WOC 콘텐츠 대리. 사원은 참석하지 않아.
+OUTSIDE.HAKU는 WOC.mag와 엮지 않고 따로 운영해. 네 브랜드·부서 입장에서만 말해.
+
+최근 채팅:
+${recent(m.id) || '(없음)'}
+
+하쿠가 회의에서 한 말:
+${m.text}
+${said.length ? `\n앞 사람들 의견:\n${said.join('\n')}\n` : ''}
+${s.name}으로서 ${last ? '네 의견을 짧게 말하고, 회의 내용을 3줄로 정리한 뒤 하쿠가 정할 것을 한 줄로 물어.' : '네 의견과 제안을 3~5줄로 말해. 앞 사람과 같은 말은 반복하지 마.'}`;
+    const reply = await answer(s, s.system, prompt);
+    said.push(`[${s.name}] ${reply}`);
+    await speak(s, reply);
+    s.busy = false;
+  }
+  meeting.running = false;
+  if (meeting.next) { const n = meeting.next; meeting.next = null; return meetingRound(n); }
+}
+function endMeeting() {
+  meeting = null;
+  for (const s of MEET_ORDER.map(byAv)) { s.meeting = false; s.hold = 0; walkTo(s, s.home); }
 }
 
 main().catch(e => { console.error('문제가 생겼어요:', e.message, '\n오피스 채팅 서버(node server.js)가 켜져 있는지 확인해 주세요.'); process.exit(1); });

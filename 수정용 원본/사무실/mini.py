@@ -10,7 +10,9 @@ sheet={k:uri(Image.open(f'out/{k}mini.png'),88) for k in ids}
 D=[1.6,4.1,6.6,9.9,12.5]
 depth=[x+2.75 for x in D]+[x+1.3 for x in D]+[8.1+.45+.9*i for i in range(5)]+[10.25,1.5,6.1,18.0,16.3,18.8,14.4,14.85]
 obj=[]
+EMPTY={1,4,6,9}  # 주임이 쓰던 빈 책상·의자 (4.1, 12.5번 줄). 비서 4명 자리만 남긴다
 for i,d in enumerate(depth):
+    if i in EMPTY: continue
     im=Image.open(f'out/mini{chr(98+i)}.png').convert('RGBA'); b=im.getchannel('A').point(lambda a:255 if a>6 else 0).getbbox()
     W,H=im.size; obj.append([uri(im.crop(b)),round(b[0]/W*100,3),round(b[1]/H*100,3),round((b[2]-b[0])/W*100,3),d])
 pj=lambda x,y,z:(50+((x-z)*Q-2.12)/VW*100,50-(y*.8660254-(x+z)*Q/2+2.66)/VH*100)

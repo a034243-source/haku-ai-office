@@ -45,7 +45,7 @@
     if (!name) { $('enterErr').textContent = '이름을 써 주세요.'; return; }
     $('goBtn').disabled = true; $('enterErr').textContent = '';
     try {
-      const r = await api('join', { name, avatar: pick, kind: 'human' });
+      const r = await api('join', { name, avatar: pick, kind: 'human', room: 'ceo' });
       try { localStorage.setItem('office-me', JSON.stringify({ name, avatar: pick })); sessionStorage.setItem('office-token', r.token); } catch (e) {}
       start(r);
     } catch (err) { $('enterErr').textContent = err.message || '입장하지 못했어요.'; }

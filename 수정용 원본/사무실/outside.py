@@ -34,6 +34,7 @@ pins=[{'n':n,'t':pin_t.get(n,''),'s':pin_s.get(n,'게시 전')} for n in sorted(
 DATA={'week':week,'dec':dec,'pins':pins,'plan':'https://github.com/a034243-source/haku-ai-office/blob/main/'+quote('OUTSIDE.HAKU/기획/'+name)}
 
 style=open(f'{ROOT}/하쿠 AI OFFICE.html',encoding='utf-8').read().split('<style>',1)[1].split('</style>',1)[0]
+style=style.replace('.roster{display:grid;grid-template-columns:repeat(4,1fr)','.roster{display:grid;grid-template-columns:repeat(2,1fr)')  # OUTSIDE 직원은 2명
 CSS=r'''
 :root{--teal:#1F5E66;--orange:#E0732E;--sage:#8DAE95}
 .title{background:linear-gradient(105deg,#fff 60%,#dcebe3)}.brand.o{background:var(--teal)}.clock{box-shadow:4px 4px 0 rgba(224,115,46,.45)}

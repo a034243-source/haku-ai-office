@@ -8,10 +8,10 @@
   const T = 0.22;                    // 안쪽 벽 두께
 
   const ROOMS = [
-    { id: 'lounge',  name: '휴게실',            x: 0,  y: 0,  w: MX,     d: MY,     floor: 'wood',   wallL: '#f3e6d3', wallR: '#f6ecdd' },
-    { id: 'ceo',     name: '대표실',            x: MX, y: 0,  w: W - MX, d: MY,     floor: 'carpet', wallL: '#dfe5ee', wallR: '#e9edf3' },
-    { id: 'woc',     name: 'WOC.mag 사무실',     x: 0,  y: MY, w: MX,     d: D - MY, floor: 'woc',    wallL: '#f7ecdc', wallR: '#f7ecdc' },
-    { id: 'outside', name: 'OUTSIDE.HAKU 사무실', x: MX, y: MY, w: W - MX, d: D - MY, floor: 'deck',   wallL: '#e4efe9', wallR: '#e4efe9' },
+    { id: 'lounge',  name: '휴게실',            x: 0,  y: 0,  w: MX,     d: MY,     floor: 'wood',   wallL: '#f1ebe1', wallR: '#f5f0e8' },
+    { id: 'ceo',     name: '대표실',            x: MX, y: 0,  w: W - MX, d: MY,     floor: 'carpet', wallL: '#f1ebe1', wallR: '#f5f0e8' },
+    { id: 'woc',     name: 'WOC.mag 사무실',     x: 0,  y: MY, w: MX,     d: D - MY, floor: 'woc',    wallL: '#f1ebe1', wallR: '#f5f0e8' },
+    { id: 'outside', name: 'OUTSIDE.HAKU 사무실', x: MX, y: MY, w: W - MX, d: D - MY, floor: 'deck',   wallL: '#f1ebe1', wallR: '#f5f0e8' },
   ];
 
   // 안쪽 벽 (문 자리는 비워 둔다). h는 보이는 높이.
@@ -29,36 +29,31 @@
   // 가구와 소품. solid가 true면 지나갈 수 없다. h는 높이(칸).
   const F = (t, x, y, w, d, h, solid = true, more = {}) => ({ t, x, y, w, d, h, solid, ...more });
   const furniture = [
-    // 휴게실: 소파와 러그, 커피 바(카운터·커피머신·냉장고), 둥근 탁자와 의자, 정수기, 화분
-    F('rug', 1.4, 5.6, 4.2, 3.2, 0, false, { c: '#e5a83a' }),
-    F('sofa', .3, 5.8, 1.0, 2.9, .85), F('coffeetable', 2.4, 6.6, 1.5, 1.2, .4),
+    // 휴게실: 커피 바(카운터·커피머신·냉장고), 정수기, 소파 자리, 둥근 탁자 하나
+    F('rug', 1.4, 5.6, 4.2, 3.2, 0, false, { c: '#cdb48a' }),
+    F('sofa', .3, 5.8, 1.0, 2.9, .85, true, { c: '#4d6b5c' }), F('coffeetable', 2.4, 6.6, 1.5, 1.2, .4),
     F('counter', 3.0, .15, 4.4, .75, .92), F('coffee', 3.3, .2, .6, .5, .5, true, { z: .92 }), F('fridge', 7.7, .15, .9, .8, 1.9),
-    F('roundtable', 8.6, 3.6, 1.2, 1.2, .74), F('stool', 8.0, 3.9, .55, .55, .6), F('stool', 10.1, 3.9, .55, .55, .6),
-    F('roundtable', 8.6, 6.6, 1.2, 1.2, .74), F('stool', 8.0, 6.9, .55, .55, .6), F('stool', 10.1, 6.9, .55, .55, .6),
-    F('water', .2, .3, .7, .7, 1.3), F('plant', .25, 3.6, .8, .8, 1.3), F('plant', 10.9, .25, .8, .8, 1.3), F('plant', 4.9, 8.9, .8, .8, 1.3),
-    // 대표실: 큰 책상과 의자, 손님 소파, 탁자, 진열장, 남색 러그, 화분
-    F('rug', 14.6, 1.4, 5.2, 4.4, 0, false, { c: '#38597C' }),
-    F('desk', 15.7, 2.9, 3.0, 1.3, .76, true, { mon: 'y', wood: '#8a5a3a', boss: true }), F('chair', 16.85, 1.75, .75, .75, .55, true, { boss: true }),
-    F('chair', 16.0, 4.75, .7, .7, .5, true), F('chair', 17.8, 4.75, .7, .7, .5, true),
-    F('sofa', 12.4, 6.3, 1.0, 2.9, .85, true, { c: '#2C6142' }), F('coffeetable', 13.9, 7.1, 1.5, 1.2, .4),
-    F('cabinet', 20.9, 6.6, .9, 2.4, .9), F('plant', 21.0, .3, .8, .8, 1.3), F('plant', 12.4, .3, .8, .8, 1.3), F('plant', 20.9, 4.9, .7, .7, 1.2),
-    // WOC.mag 사무실: 콘텐츠제작부·리서치부 책상 6개, 잡지 진열대, 카메라, 화분, 빨간 러그
-    F('rug', 3.4, 12.85, 7.4, 1.0, 0, false, { c: '#C9402B' }),
-    ...[0, 1, 2].flatMap(i => [
-      F('desk', 3 + i * 2.9, 11.0, 2, 1.1, .72, true, { mon: 'y' }), F('chair', 3.6 + i * 2.9, 12.3, .7, .7, .5, true),
-      F('desk', 3 + i * 2.9, 14.3, 2, 1.1, .72, true, { mon: 'y' }), F('chair', 3.6 + i * 2.9, 15.6, .7, .7, .5, true),
+    F('roundtable', 8.6, 5.0, 1.2, 1.2, .74), F('stool', 8.0, 5.3, .55, .55, .6), F('stool', 10.1, 5.3, .55, .55, .6),
+    F('water', .2, .3, .7, .7, 1.3), F('plant', .25, 3.6, .8, .8, 1.3), F('plant', 10.9, .25, .8, .8, 1.3),
+    // 대표실: 대표 책상(하쿠 자리), 대리 회의 테이블, 수납장, 화분
+    F('rug', 13.9, 4.3, 6.0, 4.2, 0, false, { c: '#5d7a6a' }),
+    F('desk', 15.7, 1.6, 3.0, 1.2, .76, true, { mon: 'y', wood: '#8a5a3a', boss: true }), F('chair', 16.85, .55, .75, .75, .55, false, { boss: true }),
+    F('table', 14.4, 5.6, 5.0, 1.2, .74),
+    F('chair', 14.95, 7.0, .7, .7, .5, true), F('chair', 16.6, 7.0, .7, .7, .5, true), F('chair', 18.25, 7.0, .7, .7, .5, true),
+    F('cabinet', 20.9, 6.6, .9, 2.4, .9), F('plant', 21.0, .3, .8, .8, 1.3), F('plant', 12.4, .3, .8, .8, 1.3),
+    // WOC.mag 사무실: 콘텐츠제작부(앞줄)·리서치부(뒷줄) 책상 4개, 잡지 진열대, 화분
+    ...[0, 1].flatMap(i => [
+      F('desk', 3.4 + i * 2.9, 11.0, 2, 1.1, .72, true, { mon: 'y' }), F('chair', 4.05 + i * 2.9, 12.3, .7, .7, .5, true),
+      F('desk', 3.4 + i * 2.9, 14.3, 2, 1.1, .72, true, { mon: 'y' }), F('chair', 4.05 + i * 2.9, 15.6, .7, .7, .5, true),
     ]),
-    F('magrack', .1, 10.5, .6, 2.2, 1.5), F('tripod', 1.1, 15.9, .6, .6, 1.5), F('magtable', .9, 13.2, 1.3, 1.6, .5),
-    F('plant', .3, 17.0, .8, .8, 1.3), F('plant', 10.95, 17.0, .8, .8, 1.3), F('plant', 11.0, 10.4, .7, .7, 1.2),
-    // OUTSIDE.HAKU 사무실: 베이스캠프 (텐트, 모닥불, 캠핑 의자, 서핑보드, 요가 매트, 팻말, 노트북 책상)
+    F('magrack', .1, 10.5, .6, 2.2, 1.5), F('plant', .3, 17.0, .8, .8, 1.3), F('plant', 10.95, 17.0, .8, .8, 1.3),
+    // OUTSIDE.HAKU 사무실: 베이스캠프 (노트북 책상 2개, 텐트, 모닥불, 캠핑 의자, 서핑보드)
     F('sand', 17.2, 13.6, 4.4, 3.2, 0, false),
     F('desk', 13, 11.0, 2, 1.1, .72, true, { mon: 'laptop', wood: '#d9b98a' }), F('chair', 13.65, 12.3, .7, .7, .5, true, { camp: true }),
     F('desk', 15.6, 11.0, 2, 1.1, .72, true, { mon: 'laptop', wood: '#d9b98a' }), F('chair', 16.25, 12.3, .7, .7, .5, true, { camp: true }),
     F('tent', 19.2, 10.4, 2.5, 2.3, 1.7), F('fire', 18.9, 14.9, .7, .7, .35),
-    F('campchair', 17.8, 14.4, .75, .75, .55, true, { c: '#E57A34' }), F('campchair', 20.2, 15.6, .75, .75, .55, true, { c: '#1F5E66' }),
-    F('surf', 21.3, 13.4, .5, 1.9, 2.0), F('pack', 18.0, 11.0, .6, .45, .75),
-    F('mat', 12.8, 15.4, 1.0, 2.2, 0, false, { c: '#b9a8d8' }), F('mat', 14.1, 15.4, 1.0, 2.2, 0, false, { c: '#8fcfb8' }),
-    F('signpost', 16.2, 16.9, .3, .3, 1.9), F('plant', 21.1, 17.1, .7, .7, 1.2), F('plant', 12.3, 10.35, .7, .7, 1.2),
+    F('campchair', 17.8, 14.4, .75, .75, .55, true, { c: '#c9823e' }), F('campchair', 20.2, 15.6, .75, .75, .55, true, { c: '#3f6b6f' }),
+    F('surf', 21.3, 13.4, .5, 1.9, 2.0), F('pack', 18.0, 11.0, .6, .45, .75), F('plant', 21.1, 17.1, .7, .7, 1.2),
   ];
 
   const solids = walls.concat(furniture.filter(f => f.solid));
@@ -88,11 +83,12 @@
     return r ? r.id : 'lounge';
   }
 
-  const SPAWN = { lounge: { x: 5.5, y: 4.2 }, ceo: { x: 17.5, y: 7.4 }, woc: { x: 6.5, y: 17.3 }, outside: { x: 15.5, y: 14 } };
+  // 사람은 대표실 하쿠 책상 뒤에서 시작해요 (sx, sy: 흩어지는 폭)
+  const SPAWN = { lounge: { x: 5.5, y: 3.4 }, ceo: { x: 17.2, y: 1.0, sx: 2.2, sy: .3 }, woc: { x: 6.5, y: 17.3 }, outside: { x: 15.5, y: 14 } };
   function spawn(room) {
     const b = SPAWN[room] || SPAWN.lounge;
     for (let i = 0; i < 80; i++) {
-      const x = b.x + (Math.random() - .5) * 3, y = b.y + (Math.random() - .5) * 1.2;
+      const x = b.x + (Math.random() - .5) * (b.sx || 3), y = b.y + (Math.random() - .5) * (b.sy || 1.2);
       if (!hits(x, y)) return { x: +x.toFixed(2), y: +y.toFixed(2) };
     }
     return { ...b };
@@ -104,7 +100,47 @@
     { id: 'rjuim', name: '헤드폰' }, { id: 'rdaeri', name: '분홍 모자' }, { id: 'osawon', name: '세이지 재킷' }, { id: 'odaeri', name: '버킷햇' },
   ];
 
+  // 길 찾기: 가구와 벽을 돌아서 from에서 to까지 가는 꺾임점 목록 (직원이 돌아다닐 때 써요)
+  const G = .25, GW = Math.ceil(W / G), GD = Math.ceil(D / G);
+  let open = null;
+  const cellFree = (i, j) => i >= 0 && j >= 0 && i < GW && j < GD && open[j * GW + i];
+  function nearestFree(i, j) {
+    for (let r = 0; r < 12; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++)
+      if (Math.max(Math.abs(di), Math.abs(dj)) === r && cellFree(i + di, j + dj)) return [i + di, j + dj];
+    return null;
+  }
+  function clear(a, b) { // a에서 b까지 곧장 걸어도 안 부딪히는지
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .1);
+    for (let k = 1; k <= n; k++) if (hits(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return false;
+    return true;
+  }
+  function route(from, to) {
+    if (!open) { open = new Uint8Array(GW * GD); for (let j = 0; j < GD; j++) for (let i = 0; i < GW; i++) open[j * GW + i] = hits((i + .5) * G, (j + .5) * G) ? 0 : 1; }
+    const s = nearestFree(Math.floor(from.x / G), Math.floor(from.y / G)), t = nearestFree(Math.floor(to.x / G), Math.floor(to.y / G));
+    if (!s || !t) return [];
+    const prev = new Int32Array(GW * GD).fill(-1), si = s[1] * GW + s[0], ti = t[1] * GW + t[0];
+    const q = [si]; prev[si] = si;
+    for (let h = 0; h < q.length && prev[ti] < 0; h++) {
+      const c = q[h], ci = c % GW, cj = (c - ci) / GW;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const ni = ci + di, nj = cj + dj, n = nj * GW + ni;
+        if (!cellFree(ni, nj) || prev[n] >= 0 || (di && dj && !(cellFree(ci + di, cj) && cellFree(ci, cj + dj)))) continue;
+        prev[n] = c; q.push(n);
+      }
+    }
+    if (prev[ti] < 0) return [];
+    const cells = []; for (let c = ti; ; c = prev[c]) { cells.push({ x: (c % GW + .5) * G, y: (Math.floor(c / GW) + .5) * G }); if (c === si) break; }
+    cells.reverse();
+    if (!hits(to.x, to.y)) cells[cells.length - 1] = { x: to.x, y: to.y };
+    const out = []; let cur = { x: from.x, y: from.y }; // 곧장 갈 수 있는 곳은 건너뛰어 꺾임을 줄인다
+    for (let k = 0; k < cells.length; ) {
+      let far = k; for (let m = cells.length - 1; m > k; m--) if (clear(cur, cells[m])) { far = m; break; }
+      out.push(cells[far]); cur = cells[far]; k = far + 1;
+    }
+    return out;
+  }
+
   const LIMITS = { name: 16, text: 1500 };
-  const api = { W, D, R, SPEED, MX, MY, ROOMS, walls, furniture, hits, step, roomAt, spawn, AVATARS, LIMITS };
+  const api = { W, D, R, SPEED, MX, MY, ROOMS, walls, furniture, hits, step, roomAt, spawn, route, AVATARS, LIMITS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WORLD = api;
 })(typeof window !== 'undefined' ? window : globalThis);

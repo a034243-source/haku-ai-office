@@ -6,38 +6,34 @@
 <title>하쿠 AI OFFICE · 오피스 채팅</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-:root{--ink:#17211e;--soft:#56625e;--paper:#fff;--bg:#edf0ee;--line:#cdd5d1;--red:#C9402B;--green:#2C6142;--navy:#38597C;--amber:#E5A83A;--purple:#5F5D92;--cream:#FBF6EA;--sh:4px 4px 0 rgba(23,33,30,.16)}
+:root{--ink:#1d2422;--soft:#5d6763;--paper:#fff;--bg:#f2ede5;--line:#ddd5c8;--red:#b5533c;--green:#2f4f43;--navy:#2f4f43;--amber:#c9a66b;--purple:#2f4f43;--cream:#f8f4ee;--sh:3px 3px 0 rgba(29,36,34,.12)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:400 15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);background-image:linear-gradient(#e2e8e4 1px,transparent 1px),linear-gradient(90deg,#e2e8e4 1px,transparent 1px);background-size:22px 22px;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;color:var(--ink);font:400 15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .wrap{height:100vh;display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px;max-width:1600px;margin:auto}
 .hero{display:flex;gap:14px;align-items:stretch}
-.brands{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:-2px}.brands .lb{font-size:13px;font-weight:700;color:var(--soft);margin-right:2px}
-.brands a{min-height:40px;display:inline-flex;align-items:center;padding:4px 16px;border:2px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-weight:900;font-size:14px;text-decoration:none;box-shadow:2px 2px 0 rgba(23,33,30,.16)}
-.brands a:hover{background:#f7dfd8}.brands a.o:hover{background:#d8ecee}
 .card,.win{border:2px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:var(--sh)}
-.title{flex:1;padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;background:linear-gradient(105deg,#fff 62%,#f7dfd8)}
+.title{flex:1;padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;background:#fff}.title nav{margin-left:auto;display:flex;gap:14px;font-size:13px;font-weight:700}.title nav a{color:var(--soft)}.title nav a:hover{color:var(--ink)}
 .title h1{font-weight:900;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;line-height:1.25}
 .title p{color:var(--soft);font-size:14px}
-.brand{display:inline-block;padding:2px 11px;border:2px solid var(--ink);border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:14px}
-.clock{min-width:150px;padding:6px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--ink);color:#fff;text-align:center;box-shadow:4px 4px 0 rgba(201,64,43,.35)}
-.clock b{display:block;font-size:25px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}.clock span{font-size:12px;color:#f4cf8a}
+.clock{min-width:150px;padding:6px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--green);color:#fff;text-align:center;box-shadow:var(--sh)}
+.clock b{display:block;font-size:25px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}.clock span{font-size:12px;color:#e9dcc2}
 .main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;min-height:0}
 .win{overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .win>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:2px solid var(--ink);font-weight:900;font-size:14px;background:var(--c,var(--cream));color:var(--t,var(--ink))}
 .dots{display:flex;gap:5px}.dots i{width:11px;height:11px;border:2px solid currentColor;border-radius:3px}.dots i:last-child{border-radius:50%}
-.stage{position:relative;flex:1;min-height:0;background:#d9c2a0;background:radial-gradient(ellipse at 50% 45%,#f3ead9,#dccbb0)}
+.stage{position:relative;flex:1;min-height:0;background:#ebe4d8}
 canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
 .hud{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
 .pill{padding:3px 11px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:700;font-size:13px;box-shadow:2px 2px 0 rgba(23,33,30,.16)}
 .help{position:absolute;left:12px;bottom:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-.help span{padding:3px 10px;border-radius:8px;background:rgba(23,33,30,.78);color:#fff;font-size:12px}.help b{color:#f4cf8a}
+.help span{padding:3px 10px;border-radius:8px;background:rgba(29,36,34,.7);color:#fff;font-size:12px}.help b{color:#e9dcc2}
 .say{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:min(560px,92%);display:none}
 .say.on{display:flex}
 .say input{flex:1;height:50px;padding:0 16px;border:2px solid var(--ink);border-radius:12px 0 0 12px;background:#fff;font-size:16px;box-shadow:var(--sh)}
-.say button{height:50px;padding:0 18px;border:2px solid var(--ink);border-left:0;border-radius:0 12px 12px 0;background:var(--red);color:#fff;font-weight:900}
+.say button{height:50px;padding:0 18px;border:2px solid var(--ink);border-left:0;border-radius:0 12px 12px 0;background:var(--green);color:#fff;font-weight:900}
 .people{display:flex;flex-wrap:wrap;gap:5px;padding:10px 14px;border-bottom:2px solid var(--line)}
 .people span{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 3px;border:1.5px solid var(--line);border-radius:99px;background:var(--cream);font-size:12px;font-weight:700}
 .people img{width:22px;height:22px;border-radius:50%;background:#fff}
@@ -69,10 +65,10 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor
 .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .avs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:12px;font-weight:700}
 .avs button:hover{background:var(--cream)}
-.avs button[aria-pressed=true]{border-color:var(--ink);background:#f7dfd8;box-shadow:3px 3px 0 var(--ink)}
+.avs button[aria-pressed=true]{border-color:var(--ink);background:#e6eee9;box-shadow:3px 3px 0 var(--ink)}
 .avs img{width:100%;max-width:92px;aspect-ratio:1;border-radius:12px;background:var(--cream)}
-.go{width:100%;height:54px;margin-top:16px;border:2px solid var(--ink);border-radius:12px;background:var(--red);color:#fff;font-size:18px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
-.go:hover{background:#b33522}.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.go:disabled{opacity:.5}
+.go{width:100%;height:54px;margin-top:16px;border:2px solid var(--ink);border-radius:12px;background:var(--green);color:#fff;font-size:18px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+.go:hover{background:#264137}.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.go:disabled{opacity:.5}
 .err{min-height:20px;margin-top:8px;color:var(--red);font-weight:700;font-size:14px}
 @media(max-width:900px){.wrap{height:auto;min-height:100vh}.main{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;flex:none}.chat{height:60vh}.clock{display:none}}
 @media(max-width:520px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}.avs button span{display:none}}
@@ -80,19 +76,18 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor
 </head>
 <body>
 <div class="wrap">
-  <nav class="brands" aria-label="브랜드 사무실 바로가기"><span class="lb">브랜드 사무실</span><a href="https://a034243-source.github.io/haku-ai-office/" target="_blank" rel="noopener">WOC.mag 사무실 ↗</a><a href="https://a034243-source.github.io/haku-ai-office/OUTSIDE.HAKU%20OFFICE.html" target="_blank" rel="noopener" class="o">OUTSIDE.HAKU 사무실 ↗</a></nav>
   <div class="hero">
-    <div class="card title"><h1>하쿠 AI OFFICE</h1><span class="brand">오피스 채팅</span><p>휴게실·대표실·WOC.mag 사무실·OUTSIDE.HAKU 사무실에서 함께 이야기하는 곳</p></div>
+    <div class="card title"><h1>하쿠 AI OFFICE</h1><p>대표실에서 대리들과 이야기하고, 비서들은 사무실을 오가며 일해요</p><nav aria-label="브랜드 사무실"><a href="https://a034243-source.github.io/haku-ai-office/" target="_blank" rel="noopener">WOC.mag ↗</a><a href="https://a034243-source.github.io/haku-ai-office/OUTSIDE.HAKU%20OFFICE.html" target="_blank" rel="noopener">OUTSIDE.HAKU ↗</a></nav></div>
     <div class="clock" aria-label="대한민국 시간"><b id="clk">--:--</b><span id="clkd"></span></div>
   </div>
   <div class="main">
     <section class="win">
-      <header><span>하쿠 AI OFFICE 미니 사무실</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header>
+      <header><span>미니 사무실</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header>
       <div class="stage">
         <canvas id="map" aria-label="미니 사무실 지도: 휴게실, 대표실, WOC.mag 사무실, OUTSIDE.HAKU 사무실"></canvas>
-        <div class="hud"><span class="pill" id="where">휴게실</span><span class="pill" id="conn">연결 중…</span></div>
-        <div class="help"><span>방향키·WASD로 걷기</span><span>바닥을 눌러도 걸어가요</span><span><b>Enter</b> 말하기 · Esc 닫기</span></div>
-        <form class="say" id="sayForm"><input id="sayInput" maxlength="1500" placeholder="할 말을 쓰고 Enter (예: OUTSIDE 사원, 캡션 써줘)" autocomplete="off" aria-label="할 말"><button>보내기</button></form>
+        <div class="hud"><span class="pill" id="where">대표실</span><span class="pill" id="conn">연결 중…</span></div>
+        <div class="help"><span><b>Enter</b> 말하기</span><span>그냥 말하면 대리가 와서 답해요</span><span>"회의하자" → 대리 셋이 회의 테이블로</span><span>방향키·바닥 클릭으로 걷기</span></div>
+        <form class="say" id="sayForm"><input id="sayInput" maxlength="1500" placeholder="예: 대리, 이번 주 편성 정리해줘 · OUTSIDE 대리, 릴스 기획해줘" autocomplete="off" aria-label="할 말"><button>보내기</button></form>
       </div>
     </section>
     <section class="win chat" style="--c:var(--green);--t:#fff">
@@ -109,7 +104,7 @@ canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor
     <header><span>하쿠 AI OFFICE 출입증</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></header>
     <div class="in">
       <h2>오피스에 들어가기</h2>
-      <p>이름을 쓰고 캐릭터를 고르면 미니 사무실로 들어가요.</p>
+      <p>이름을 쓰고 캐릭터를 고르면 대표실 책상에서 시작해요.</p>
       <label for="name">이름</label>
       <input id="name" maxlength="16" placeholder="예: 하쿠" autocomplete="nickname" required>
       <label id="avl">캐릭터</label>
