@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>하쿠 AI OFFICE 질문방</title>
-<meta name="claude:search" content="브랜드를 고르고 비서를 눌러 바로 질문하면 그 자리에서 답이 나오는 AI 비서 질문방입니다. 질문과 답은 브랜드와 비서, 날짜별로 정리되어 다음에 다시 열어 볼 수 있습니다. 두꺼운 테두리 창과 클레이 캐릭터 얼굴이 있는 사무실 메신저 같은 화면입니다.">
+<meta name="claude:search" content="브랜드를 고르고 비서를 눌러 바로 질문하면 그 자리에서 답이 나오는 AI 비서 질문방입니다. 질문과 답은 브랜드와 비서, 날짜별로 정리되어 다음에 다시 열어 볼 수 있고, 비서가 노션의 최신 기획안을 읽고 답하거나 답을 노션 페이지로 저장할 수 있습니다. 두꺼운 테두리 창과 클레이 캐릭터 얼굴이 있는 사무실 메신저 같은 화면입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#17211e,#eef2ef);--soft:light-dark(#56625e,#a9b5b0);--paper:light-dark(#fff,#1d2523);--bg:light-dark(#edf0ee,#121816);--grid:light-dark(#e2e8e4,#1a221f);--line:light-dark(#cdd5d1,#33403c);--cream:light-dark(#FBF6EA,#26302c);--mine:light-dark(#fdf1d9,#3a3220);--b:#C9402B;--bt:#fff;--sh:4px 4px 0 rgba(0,0,0,.16)}
@@ -53,7 +53,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .tx pre{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--cream);white-space:pre-wrap;font:14px/1.6 "Noto Sans KR",sans-serif}
 .tx table{border-collapse:collapse;margin:6px 0 10px;font-size:14px;display:block;overflow-x:auto}.tx td,.tx th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.tools button{min-height:36px;padding:4px 10px;border:2px solid var(--line);border-radius:8px;background:none;font-size:13px;font-weight:700}
-.tools a{font-size:13px;color:var(--b)}
+.tools a{font-size:13px;color:var(--b)}.tools .nl{font-weight:700}
 .wait{color:var(--soft);font-size:14px}
 .hello{margin:auto;max-width:520px;text-align:center;color:var(--soft)}.hello b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 .ask{padding:12px 16px 14px;border-top:2px solid var(--line)}
@@ -69,7 +69,7 @@ textarea{width:100%;min-height:96px;max-height:40vh;padding:10px 12px;border:2px
 </style></head><body data-brand="OUTSIDE">
 <div class="wrap">
 <nav aria-label="브랜드 고르기"><span>브랜드</span><button id="bWOC" data-b="WOC" aria-pressed="false">WOC.mag</button><button id="bOUT" data-b="OUTSIDE" aria-pressed="true">OUTSIDE.HAKU</button></nav>
-<div class="card top"><h1>하쿠 AI OFFICE 질문방</h1><span class="badge" id="badge">OUTSIDE.HAKU</span><p>비서를 고르고 바로 물어보세요. 질문과 답은 브랜드 › 비서 › 날짜별로 남아요.</p></div>
+<div class="card top"><h1>하쿠 AI OFFICE 질문방</h1><span class="badge" id="badge">OUTSIDE.HAKU</span><p>비서를 고르고 바로 물어보세요. 비서는 노션 최신 기획안을 보고 답하고, 마음에 드는 답은 노션에 저장할 수 있어요.</p></div>
 <div class="grid">
 <div class="side">
 <section class="win"><header><span id="staffT">콘텐츠부 비서</span></header><div class="staff" id="staff"></div></section>
@@ -83,12 +83,12 @@ textarea{width:100%;min-height:96px;max-height:40vh;padding:10px 12px;border:2px
 <div class="chips" id="chips"></div>
 <label for="q" class="note">질문 (Ctrl+Enter로 보내기)</label>
 <textarea id="q" placeholder="예: 양양 웨케이션 둘째 밤 릴스 캡션 써줘"></textarea>
-<div class="row"><label id="webL" hidden><input type="checkbox" id="web"> 웹 검색으로 최신 자료 찾기</label><span class="note" id="status"></span><button class="btn go" id="send" type="submit">보내기</button></div>
+<div class="row"><label id="ntL" hidden><input type="checkbox" id="nt" checked> 노션 보고 답하기</label><label id="webL" hidden><input type="checkbox" id="web"> 웹 검색으로 최신 자료 찾기</label><span class="note" id="status"></span><button class="btn go" id="send" type="submit">보내기</button></div>
 <p class="err" id="err" hidden></p>
 </form>
 </section>
 </div>
-<p class="note" style="margin-top:12px">답은 각 비서의 업무 지침과 브랜드 기준 문서를 바탕으로 Claude가 써요. 확인되지 않은 경험과 숫자는 [확인 필요]로 남겨요. 질문 기록은 하쿠 계정에만 보이고, 다른 사람에게는 보이지 않아요.</p>
+<p class="note" style="margin-top:12px">답은 각 비서의 업무 지침과 브랜드 기준 문서를 바탕으로 Claude가 써요. 확인되지 않은 경험과 숫자는 [확인 필요]로 남겨요. 질문 기록은 하쿠 계정에만 보이고, 다른 사람에게는 보이지 않아요. 노션에 저장한 답은 노션 ‘하쿠 AI OFFICE 질문방 기록’ 페이지 아래 브랜드별로 모여요.</p>
 </div>
 <script>
 {
@@ -142,7 +142,7 @@ function renderBrand(){
   $('pImg').innerHTML=`<img src="img/${w.id}.png" alt="">`;$('pName').textContent=w.name;$('pJob').textContent=w.job+' · '+BR[st.brand].name;
   $('chatT').textContent=`${BR[st.brand].name} ${w.name}에게 질문하기`;
   $('chips').innerHTML=w.ex.map(x=>`<button type="button" data-x="${esc(x)}">${esc(x.replace(/:\s*$/,''))}</button>`).join('');
-  $('webL').hidden=!(webOK);$('web').checked=webOK&&w.web;
+  $('webL').hidden=!(webOK);$('web').checked=webOK&&w.web;$('ntL').hidden=!notion;
   renderHist();renderMsgs();
 }
 function renderHist(){
@@ -160,22 +160,44 @@ function renderMsgs(){
   const w=me(),t=curT(),box=$('msgs');
   if(!t){box.innerHTML=`<div class="hello"><b>${esc(w.name)}에게 무엇이든 물어보세요</b>${esc(BR[st.brand].name)} 기준과 ${esc(w.job)} 지침에 맞춰 답해요. 위 예시를 누르면 질문 칸에 들어가요.</div>`;return}
   box.innerHTML=t.msgs.map((m,i)=>m.role==='user'?`<div class="m me">${esc(m.text)}</div>`:
-    `<div class="m ai"><img src="img/${t.who}.png" alt=""><div class="tx">${m.text?md(m.text):'<span class="wait">생각하는 중<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>'}${m.text&&!m.live?`<div class="tools"><button type="button" data-copy="${i}">복사</button>${(m.src||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,6).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:''}</div></div>`).join('');
+    `<div class="m ai"><img src="img/${t.who}.png" alt=""><div class="tx">${m.text?md(m.text):'<span class="wait">생각하는 중<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>'}${m.text&&!m.live?`<div class="tools"><button type="button" data-copy="${i}">복사</button>${m.nurl&&/^https:\/\//.test(m.nurl)?`<a class="nl" href="${esc(m.nurl)}" target="_blank" rel="noopener">노션에서 보기 ↗</a>`:notion?`<button type="button" data-ns="${i}">노션에 저장</button>`:''}${(m.src||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,6).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:''}</div></div>`).join('');
   box.scrollTop=box.scrollHeight;
 }
 
-let sample=null,webOK=false;
-function buildPrompt(w,t){
+let sample=null,webOK=false,mcp=null,nsrv=null,notion=false;
+// 노션: 하쿠가 claude.ai에 연결한 Notion 커넥터로 읽고 저장한다
+const NROOT='43a3a0fd109e81ff9eb5fe0c40be4f30',NP={WOC:'43a3a0fd109e81399df2c9c1c160e94d',OUTSIDE:'43a3a0fd109e812f9d9ff661ba6e8d53'};
+const pj=p=>{if(typeof p==='string'){try{return JSON.parse(p)}catch(e){return{text:p}}}return p||{}};
+const nc=async(tool,input)=>nsrv&&typeof nsrv[tool]==='function'?pj(await nsrv[tool](input)):pj((await mcp.callTool('Notion',tool,input)).payload);
+const otherBrand=b=>b==='WOC'?/OUTSIDE/i:/WOC/;
+async function nSearch(q,brand){
+  const r=await nc('notion-search',{query:String(q).slice(0,200),page_size:10,max_highlight_length:200});
+  return(r.results||[]).filter(x=>!/질문방 기록|질문 기록/.test((x.title||'')+' '+(x.path||''))&&!otherBrand(brand).test((x.title||'')+' '+(x.path||''))).slice(0,6)
+    .map(x=>({id:x.id,제목:x.title,종류:x.type,경로:x.path,마지막수정:x.timestamp,내용일부:x.highlight}));
+}
+async function nRead(id){
+  const r=await nc('notion-fetch',{id:String(id)});let t=String(r.text||'').replace(/<parent-data-source-schema[\s\S]*$/,'');
+  return{제목:r.title,마지막수정:r.page_last_edited_at,내용:t.length>14000?t.slice(0,14000)+'\n…(길어서 여기까지만 읽음)':t};
+}
+async function nSave(t,i){
+  const a=t.msgs[i],q=t.msgs.slice(0,i).reverse().find(m=>m.role==='user')||{text:'',t:a.t},w=STAFF.find(s=>s.id===t.who);
+  const r=await nc('notion-create-pages',{parent:{type:'page_id',page_id:NP[t.brand]},allow_async:false,pages:[{
+    properties:{title:`${dkey(a.t)} ${w.name} · ${t.title}`.slice(0,120)},
+    content:`> ${q.text.replace(/\n/g,'\n> ')}\n\n${dkey(q.t)} ${hm(q.t)} 하쿠 질문 · ${BR[t.brand].name} ${w.name} 답\n\n---\n\n${a.text}`}]});
+  const pg=(r.pages||[])[0];if(!pg||!pg.url)throw new Error('페이지 주소를 받지 못했어요');a.nurl=pg.url;
+}
+function buildPrompt(w,t,nLine='- 이번 질문에서는 노션을 보지 않는다. 노션 내용이 필요하면 그렇다고 말한다.',extra=''){
   const sys=`너는 하쿠 AI OFFICE의 ${BR[w.brand].name} ${w.name}(${w.job})다. 대표 하쿠가 묻는 말에 아래 업무 지침과 기준 문서대로 답한다.
 - 쉬운 한국어로, 하쿠에게 말하듯 '-요'체로 답한다. 결과물(캡션, 원고, 기획표 등)은 바로 복사해 쓸 수 있게 코드 블록이나 표로 준다.
 - 확인되지 않은 경험, 숫자, 계정, 일정은 지어내지 말고 [확인 필요: …]로 비워 두고, 끝에 채울 것을 짧게 묻는다.
-- 이 질문방에서는 파일 저장, 노션, 접속 키, 다른 비서 호출을 할 수 없다. 지침이 파일 저장이나 다른 비서를 말하면 결과를 답에 바로 쓰고, 다음에 누구에게 넘기면 좋은지만 한 줄로 알려 준다.
+- 이 질문방에서는 파일 저장, 접속 키, 다른 비서 호출을 할 수 없다. 지침이 파일 저장이나 다른 비서를 말하면 결과를 답에 바로 쓰고, 다음에 누구에게 넘기면 좋은지만 한 줄로 알려 준다.
+${nLine}
 - 웹 검색 결과를 쓰면 출처를 밝힌다. 검색하지 않았으면 최신 정보라고 말하지 않는다.
 - 다른 브랜드의 기준을 섞지 않는다. 오늘은 ${dkey(Date.now())}이다.
 
 ${w.guide}`;
   const msgs=t.msgs.filter(m=>m.text).map(m=>({role:m.role,content:m.text}));
-  msgs[0]={role:'user',content:sys+'\n\n---\n하쿠의 질문:\n'+msgs[0].content};
+  msgs[0]={role:'user',content:sys+extra+'\n\n---\n하쿠의 질문:\n'+msgs[0].content};
   return msgs;
 }
 async function ask(text){
@@ -185,7 +207,24 @@ async function ask(text){
   st.busy=true;$('send').disabled=true;$('err').hidden=true;$('q').value='';renderHist();renderMsgs();
   const useWeb=webOK&&$('web').checked;
   try{
-    const r=await sample(buildPrompt(w,{msgs:t.msgs.slice(0,-1)}),{cache:false,modelTier:'default',...(useWeb?{webSearch:true}:{}),onText:({text})=>{a.text=text==='Thinking...'?'':text;renderMsgs()}});
+    const useN=notion&&$('nt').checked,NOTE='\n- 기획안은 가안이라 자주 바뀐다. 노션 내용이 업무 지침·기준 문서와 다르면 노션 최신 내용을 따르고, 다르다고 한 줄로 알려 준다. 노션에서 본 페이지 제목을 답 끝에 "노션 참고: …"로 적는다. 노션에서 찾지 못한 것은 찾지 못했다고 말한다. '+(w.brand==='WOC'?'OUTSIDE.HAKU 자료는 쓰지 않는다.':'OUTSIDE.HAKU는 WOC.mag와 따로 운영하므로 WOC 자료는 쓰지 않는다.');
+    let opt={cache:false,modelTier:'default',onText:({text})=>{a.text=text==='Thinking...'?'':text;renderMsgs()}},nLine,extra='';
+    const busy=s=>{$('status').textContent=s};
+    if(useN&&!useWeb){
+      nLine='- notion_search, notion_read 도구로 하쿠의 노션을 볼 수 있다. 기획·편성·일정·방향·브랜드 기준이 걸린 질문이면 답하기 전에 노션에서 관련 페이지를 찾아 최신 내용을 읽는다. 단순한 글 다듬기처럼 필요 없으면 보지 않아도 된다.'+NOTE;
+      opt.tools=[
+        {name:'notion_search',description:'하쿠의 노션에서 페이지와 데이터베이스를 키워드로 찾는다. 결과는 id, 제목, 경로, 마지막 수정 시각이다.',inputSchema:{type:'object',properties:{query:{type:'string',description:'짧은 검색어, 예: WOC 편성표'}},required:['query']},execute:async({query})=>{busy('노션에서 찾는 중…');try{return await nSearch(query,w.brand)}finally{busy('')}}},
+        {name:'notion_read',description:'notion_search로 찾은 페이지나 데이터베이스의 id로 내용을 읽는다.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:async({id})=>{busy('노션 읽는 중…');try{return await nRead(id)}finally{busy('')}}}];
+    }else if(useN){
+      busy('노션에서 관련 자료 찾는 중…');
+      try{const found=await nSearch(text.split('\n')[0],w.brand);const pages=await Promise.all(found.filter(x=>x.종류==='page').slice(0,2).map(x=>nRead(x.id).catch(()=>null)));
+        extra='\n\n<노션 자료>\n'+JSON.stringify({찾은목록:found,읽은페이지:pages.filter(Boolean)},null,1)+'\n</노션 자료>';
+        nLine='- 아래 <노션 자료>는 이 질문으로 하쿠의 노션에서 찾은 최신 내용이다.'+NOTE;
+      }catch(e){nLine='- 노션을 읽지 못했다. 노션 최신 내용은 확인하지 못했다고 답 끝에 알려 준다.'}
+      busy('');
+    }
+    if(useWeb)opt.webSearch=true;
+    const r=await sample(buildPrompt(w,{msgs:t.msgs.slice(0,-1)},nLine,extra),opt);
     a.text=r.text||a.text;if(r.sources)a.src=r.sources;if(r.truncated)a.text+='\n\n(답이 길어서 여기서 끊겼어요. "이어서 써줘"라고 보내 주세요.)';
   }catch(e){
     t.msgs.pop();t.msgs.pop();if(!t.msgs.length){st.threads=st.threads.filter(x=>x!==t);st.cur=null}
@@ -205,6 +244,8 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='지울까요?';b.style.width='auto';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.style.width=''}},3000);return}
     const id=b.dataset.del;st.threads=st.threads.filter(t=>t.id!==id);if(st.cur===id)st.cur=null;renderHist();renderMsgs();try{await del(id)}catch(e){}}
   else if(b.id==='newB'){st.cur=null;renderHist();renderMsgs();$('q').focus()}
+  else if(b.dataset.ns){const t=curT();if(!t||b.disabled)return;b.disabled=true;b.textContent='노션에 저장 중…';
+    try{await nSave(t,+b.dataset.ns);await put(t);renderMsgs()}catch(err){b.disabled=false;b.textContent='노션에 저장';$('err').hidden=false;$('err').textContent='노션에 저장하지 못했어요.'+(err&&err.message?' ('+err.message+')':'')}}
   else if(b.dataset.copy){const t=curT();try{await navigator.clipboard.writeText(t.msgs[+b.dataset.copy].text);b.textContent='복사됨'}catch(err){b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='복사',1500)}
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value.trim();if(v&&sample&&!st.busy)ask(v)});
@@ -216,7 +257,8 @@ renderBrand();
 (async()=>{
   const c=window.claude;
   if(!c||!c.use){$('status').textContent='Claude 안에서 열어야 질문할 수 있어요.';st.loaded=true;renderHist();return}
-  const[sm,d,u]=await Promise.all([c.use('sample'),c.use('db'),c.use('user')]);
+  const[sm,d,u,mc]=await Promise.all([c.use('sample'),c.use('db'),c.use('user'),c.use('mcp')]);
+  mcp=mc;if(mcp){try{nsrv=typeof mcp.server==='function'?await mcp.server('Notion'):null}catch(e){nsrv=null}notion=!!(nsrv||typeof mcp.callTool==='function')}
   sample=sm;
   if(sample){$('status').textContent='';$('send').disabled=false;try{webOK=!!(await sample.limits()).webSearch}catch(e){}renderBrand()}
   else $('status').textContent='지금은 Claude에게 물을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.';
