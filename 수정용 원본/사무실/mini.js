@@ -59,13 +59,13 @@ async function dayRun(){const me=++run,ok=()=>me===run,ms=n=>wait(n,ok);flow=tru
   await say('sawon','하쿠 대표님, 좋은 아침이에요!');
   phase(1);await go('rsawon',{...SPOT.shelf,t:'자료 찾는 중'},ok);await say('rsawon',research[0]?`조사가 필요한 글이 ${research.length}개 있어요. 먼저 볼 글은 ‘${research[0].t}’예요.`:'지금 편성표에는 조사할 글이 없어요.');if(research[0])await say('rsawon',`메모에는 ‘${research[0].memo}’라고 적혀 있어요.`);home('rsawon').catch(()=>{});
   phase(2);await go('rdaeri',{...SPOT.map,t:'트렌드 보는 중'},ok);await say('rdaeri',isMon?'오늘이 트렌드 조사하는 월요일이에요. 저에게 맡겨 주세요.':`트렌드는 월요일마다 봐요. 다음 조사일은 ${md(mon)}이에요.`);
-  phase(3);await go('rdaeri',{...DESK('daeri'),t:'보고서 전하는 중'},ok);await say('rdaeri',`${md(REP.date)} 조사 보고서예요. 핵심은 ${REP.items.length}가지예요.`);await say('rdaeri',`첫 번째는 ‘${REP.items[0].t}’예요.`);await say('daeri',todo.length?`좋아요. 아직 쓰지 않은 글이 ${todo.length}개예요. 다 같이 모여요!`:'좋아요. 새 글감이 필요해요. 다 같이 모여요!');
+  phase(3);await go('rdaeri',{...DESK('daeri'),t:'보고서 전하는 중'},ok);await say('rdaeri',`${md(REP.date)} 조사 보고서예요. 핵심은 ${REP.items.length}가지예요.`);await say('rdaeri',`첫 번째는 ‘${REP.items[0].t}’예요.`);await say('daeri',todo.length?`좋아요. 아직 쓰지 않은 글이 ${todo.length}개예요. 다 같이 모여요!`:'좋아요. 나온 초안부터 볼게요. 다 같이 모여요!');
   phase(4);look('sawon');await Promise.all(IDS.map((k,i)=>go(k,{x:MEET[i][0],z:MEET[i][1],f:MEET[i][2],t:'회의 중'},ok)));
-  await say('daeri',todo.length?'날짜가 빠른 글 세 개를 추렸어요.':'편성표에 남은 글이 없어요. 새 글감을 찾을까요?');await say('daeri','건강과 안전 이야기는 제가 다시 확인할게요.');
+  await say('daeri',todo.length?'날짜가 빠른 글 세 개를 추렸어요.':'새로 쓸 글은 없어요. 나온 초안을 확인할 차례예요.');await say('daeri','건강과 안전 이야기는 제가 다시 확인할게요.');
   let r=null;if(todo.length){phase(5);feed('daeri','대표님, 결재함에서 하나 골라 주세요.');bubble('daeri','대표님, 결재함에서 하나 골라 주세요!');const p=ask();$('ap').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});r=await p;if(!ok())return;clearB()}
   phase(6);await Promise.all(IDS.map(home));if(r){st('sawon','지시문 준비됨');await say('sawon',`‘${r.t}’ 지시문을 결재함에 올려 뒀어요.`)}
   phase(7);await go('daeri',{...DESK('sawon'),t:'확인할 것 이야기 중'},ok);await say('daeri',check[0]?`올리기 전에 볼 것이 ${check.length}개예요. ${md(check[0].date)} 글은 ‘${check[0].memo}’예요.`:'지금 따로 적힌 확인할 일은 없어요.');
-  phase(8);await go('daeri',{...SPOT.board},ok);await say('daeri',ahead[0]?`가장 먼저 나갈 글은 ${md(ahead[0].date)} ‘${ahead[0].t}’예요. 오늘 이야기는 여기까지예요!`:'오늘 이야기는 여기까지예요!');$('ph').textContent='오늘 흐름을 다 봤어요. 결재함의 지시문을 Claude에 붙여 넣어 보세요.';free4all();
+  phase(8);await go('daeri',{...SPOT.board},ok);await say('daeri',ahead[0]?`가장 먼저 나갈 글은 ${md(ahead[0].date)} ‘${ahead[0].t}’예요. 오늘 이야기는 여기까지예요!`:'오늘 이야기는 여기까지예요!');$('ph').textContent=r?'오늘 흐름을 다 봤어요. 결재함의 지시문을 Claude에 붙여 넣어 보세요.':'오늘 흐름을 다 봤어요. 아래 ‘다음에 나갈 글’에서 초안을 확인해 보세요.';free4all();
  }catch(e){if(e!==0)throw e}}
 const setPause=v=>{paused=v;$('pause').textContent=v?'▶ 다시 움직이기':'일시정지';$('pause').setAttribute('aria-pressed',v)};
 $('go').onclick=dayRun;$('pause').onclick=()=>setPause(!paused);$('fast').onclick=()=>{speed=speed===1?2:1;$('fast').setAttribute('aria-pressed',speed===2)};

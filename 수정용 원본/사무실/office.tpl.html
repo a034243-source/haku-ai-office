@@ -81,7 +81,7 @@ h3{font-size:14px;margin:14px 0 6px}.stack{display:grid;gap:7px}.li li{padding:6
 const IMG=__IMG__,POS=__POS__,DATA=__DATA__,REP=__REP__;
 const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>new Date(d+'T00:00:00'),T0=()=>{const d=new Date();d.setHours(0,0,0,0);return d},md=d=>{d=d instanceof Date?d:day(d);return `${d.getMonth()+1}월 ${d.getDate()}일`},WD='일월화수목금토';
-const rows=DATA.map(([date,t,ax,len,st,memo])=>({date,t,ax,len,st,memo})),ahead=rows.filter(r=>day(r.date)>=T0()),todo=ahead.filter(r=>r.st==='쓰기 전'),research=ahead.filter(r=>r.st==='조사 필요'),check=ahead.filter(r=>r.memo&&r.st!=='조사 필요');
+const rows=DATA.map(([date,t,ax,len,st,memo,page])=>({date,t,ax,len,st,memo,page})),ahead=rows.filter(r=>day(r.date)>=T0()),todo=ahead.filter(r=>r.st==='쓰기 전'),research=ahead.filter(r=>r.st==='조사 필요'),check=ahead.filter(r=>r.memo&&r.st!=='조사 필요');
 const mon=(()=>{const d=T0();d.setDate(d.getDate()+(8-d.getDay())%7);return d})(),isMon=+mon===+T0();
 const li=(r,s)=>({t:`${md(r.date)} ${r.t}`,s});
 const P={
@@ -102,9 +102,9 @@ const tick=()=>{const d=new Date();$('ck').textContent=d.toLocaleTimeString('ko-
 {const n=Math.round((day('2027-01-01')-T0())/864e5);$('bt').textContent=n>0?'WOC.mag 창간까지':'WOC.mag';$('dd').textContent=n>0?'D-'+n:n?`창간 ${-n+1}일째`:'창간일';$('bn').textContent=ahead[0]?`다음 글 ${md(ahead[0].date)}`:'편성표를 확인해요'}
 const row=(r,s,c,l,x='')=>`<li><time>${day(r.date).getMonth()+1}.${day(r.date).getDate()} ${WD[day(r.date).getDay()]}</time><span>${esc(r.t)}<small>${esc(s)}</small></span><span class="end"><span class="st ${c}">${l}</span>${x}</span></li>`;
 // 다음에 나갈 글: 원고 완료 옆 체크하기
-const OKM={},OK={get:d=>{if(d in OKM)return OKM[d];try{return localStorage.getItem('woc-ok-'+d)==='1'}catch{return false}},set:(d,v)=>{OKM[d]=v;try{v?localStorage.setItem('woc-ok-'+d,'1'):localStorage.removeItem('woc-ok-'+d)}catch{}}};
+const OKM={},OK={get:d=>{if(d in OKM)return OKM[d];try{return localStorage.getItem('woc-ok2-'+d)==='1'}catch{return false}},set:(d,v)=>{OKM[d]=v;try{v?localStorage.setItem('woc-ok2-'+d,'1'):localStorage.removeItem('woc-ok2-'+d)}catch{}}};
 const chkBtn=r=>`<button type="button" class="chk${OK.get(r.date)?' ok':''}" data-ms="${r.date}" aria-label="${md(r.date)} ‘${esc(r.t)}’ 원고 ${OK.get(r.date)?'다시 보기 (확인함)':'확인하기'}">${OK.get(r.date)?'✓ 확인함':'체크하기'}</button>`;
-const drawNx=()=>{$('nx').innerHTML=ahead.slice(0,5).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st,r.st==='완료'?chkBtn(r):'')).join('')||'<li>남은 글이 없어요.</li>'};drawNx();
+const drawNx=()=>{$('nx').innerHTML=ahead.slice(0,7).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st,r.st==='완료'?chkBtn(r):'')).join('')||'<li>남은 글이 없어요.</li>'};drawNx();
 $('ck2').innerHTML=[...check,...research].sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(r=>row(r,r.memo||'',r.st==='완료'?'b':'c',r.st==='완료'?'확인':'조사')).join('')||'<li>확인할 것이 없어요.</li>';
 // 복사
 const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
@@ -113,20 +113,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!
 // 프로필
 const D=$('dlg');function open(k){const e=P[k];D.innerHTML=`<div class="win" style="--c:${k[0]=='r'?'var(--navy)':'var(--green)'};--t:#fff"><header><span>직원 프로필</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><div class="who"><img src="${IMG[k]}" alt=""><div><h2 id="dn">${e.n}</h2><p>${e.d}</p></div></div><h3>Claude에 붙여 넣을 지시문</h3><div class="stack">${e.o.map(o=>cp(e.c+', '+o)).join('')}</div><h3>${e.h}</h3><ul class="li">${e.l.map(x=>`<li>${esc(x.t)}<small>${esc(x.s||'')}</small></li>`).join('')||'<li>지금은 없어요.</li>'}</ul></div></div>`;D.querySelector('.x').onclick=()=>D.close();D.showModal()}
 D.onclick=e=>{if(e.target===D)D.close()};
-// 원고 확인 창: WOC 편집실의 원고를 불러와 보여줘요
-const ROOM='https://a034243-source.github.io/WOC.mag/';let roomData=null;
-const loadRoom=()=>roomData||(roomData=fetch(ROOM,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(h=>{const d=new DOMParser().parseFromString(h,'text/html').getElementById('data');return JSON.parse(d.textContent).posts}).catch(e=>{roomData=null;throw e}));
-const slug=d=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][day(d).getMonth()]+'-'+day(d).getDate();
-async function openMs(date){const r=rows.find(x=>x.date===date),link=ROOM+'#'+slug(date),who=document.activeElement;
- const frame=inner=>{D.innerHTML=`<div class="win" style="--c:var(--green);--t:#fff"><header><span>원고 확인 · ${md(date)} ${WD[day(date).getDay()]}요일</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><p class="muted">${esc(r.ax)} · ${esc(r.len)}</p><h2 id="dn" style="font-size:20px;line-height:1.4;margin:2px 0 10px">${esc(r.t)}</h2>${inner}<div class="mact"><button type="button" class="btn go" id="msok" aria-pressed="${OK.get(date)}">${OK.get(date)?'✓ 확인함 (누르면 취소)':'확인했어요'}</button><a class="btn" href="${link}" target="_blank" rel="noopener">편집실에서 열기</a></div></div></div>`;
-  D.querySelector('.x').onclick=()=>D.close();$('msok').onclick=()=>{const v=!OK.get(date);OK.set(date,v);drawNx();D.close();who&&document.querySelector(`[data-ms="${date}"]`)?.focus()}};
- frame('<p class="muted" role="status">원고를 불러오는 중이에요.</p>');if(!D.open)D.showModal();
- let posts;try{posts=await loadRoom()}catch{frame(`<p class="lead">원고를 불러오지 못했어요.</p><p class="muted">인터넷 연결을 확인하거나 ‘편집실에서 열기’를 눌러 보세요.</p>`);return}
- const p=posts.find(x=>x.month===day(date).getMonth()+1&&x.day===day(date).getDate());
- if(!p||!p.cards.length){frame('<p class="lead">편집실에 아직 원고가 올라오지 않았어요.</p>');return}
- const cards=p.cards.map((c,i)=>`<section><b>${i+1}장</b><h4>${esc(c.title||'')}</h4>${c.sub?`<p>${esc(c.sub)}</p>`:''}${c.body?`<p>${esc(c.body)}</p>`:''}${c.items?.length?`<ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>`).join('');
- const chks=p.checks.filter(c=>c!=='없음');
- frame(`<h3>카드 ${p.cards.length}장</h3><div class="ms">${cards}</div><h3>캡션</h3><div class="capt">${esc(p.caption)}</div>${chks.length?`<h3>올리기 전에 확인할 것</h3><ul class="li">${chks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`)}
+// 원고 확인 창: 초안은 노션 페이지에서 읽어요
+function openMs(date){const r=rows.find(x=>x.date===date);
+ D.innerHTML=`<div class="win" style="--c:var(--green);--t:#fff"><header><span>원고 확인 · ${md(date)} ${WD[day(date).getDay()]}요일</span><button class="x" aria-label="닫기">✕</button></header><div class="body"><p class="muted">${esc(r.ax)} · ${esc(r.len)}</p><h2 id="dn" style="font-size:20px;line-height:1.4;margin:2px 0 10px">${esc(r.t)}</h2><p>카드 초안과 캡션, 이렇게 기획한 이유는 노션에 있어요.</p>${r.memo?`<h3>올리기 전에 확인할 것</h3><ul class="li"><li>${esc(r.memo)}</li></ul>`:''}<div class="mact"><a class="btn" href="https://app.notion.com/p/${r.page}" target="_blank" rel="noopener">노션에서 초안 보기</a><button type="button" class="btn go" id="msok" aria-pressed="${OK.get(date)}">${OK.get(date)?'✓ 확인함 (누르면 취소)':'확인했어요'}</button></div></div></div>`;
+ D.querySelector('.x').onclick=()=>D.close();$('msok').onclick=()=>{OK.set(date,!OK.get(date));drawNx();D.close();document.querySelector(`[data-ms="${date}"]`)?.focus()};if(!D.open)D.showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b)openMs(b.dataset.ms)});
 // 말풍선, 소식, 이동
 let speed=1,paused=false,run=0;const sleep=async ms=>{const me=run;let t=0,l=performance.now();while(t<ms){await new Promise(r=>setTimeout(r,40));if(me!==run)throw 0;const n=performance.now();if(!paused)t+=(n-l)*speed;l=n}};
@@ -143,7 +133,7 @@ const PH=['출근','자료 찾기','트렌드 확인','보고서 전달','전체
 // 결재함
 const order=r=>`WOC 사원, ${md(r.date)} '${r.t}' 카드뉴스 원고 써줘`;
 let choose=null;const A=$('ap');
-const idle=()=>A.innerHTML=`<p class="lead">아직 올라온 결재가 없어요.</p><p class="muted">업무를 시작하면 회의가 끝난 뒤 다음에 쓸 글 세 개가 올라와요.</p>`;idle();
+const idle=()=>A.innerHTML=`<p class="lead">아직 올라온 결재가 없어요.</p><p class="muted">${todo.length?'업무를 시작하면 회의가 끝난 뒤 다음에 쓸 글이 올라와요.':'지금 편성표에는 새로 쓸 글이 없어요. 초안은 아래 ‘다음에 나갈 글’에서 확인해 주세요.'}</p>`;idle();
 const ask=()=>new Promise(res=>{choose=res;A.innerHTML=`<p class="lead">다음에 쓸 글을 골라 주세요.</p><p class="muted">아직 쓰지 않은 글 가운데 날짜가 빠른 순서예요.</p><div class="pick">${todo.slice(0,3).map((r,i)=>`<button type="button" data-i="${i}">${esc(r.t)}<small>${md(r.date)} · ${r.ax} · ${r.len}</small></button>`).join('')}</div>`;A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=todo[b.dataset.i];done(r);res(r)})});
 const done=r=>A.innerHTML=`<p class="lead">‘${esc(r.t)}’로 정했어요.</p><p class="muted">아래 지시문을 복사해 Claude에 붙여 넣으면 원고 쓰기가 시작돼요. 노션 편성표는 바뀌지 않아요.</p><div class="pick">${cp(order(r))}${cp(`WOC 리서치 사원, '${r.t}'에 필요한 근거 자료 모아줘`)}</div>`;
 async function dayRun(){const me=++run;paused=false;reset();idle();$('fd').innerHTML='';$('pause').disabled=false;$('pause').textContent='일시정지';$('go').textContent='↻ 처음부터 다시';document.querySelectorAll('.say').forEach(x=>x.remove());
