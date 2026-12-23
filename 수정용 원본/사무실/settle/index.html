@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하쿠 정산 사무실</title>
+<meta name="claude:search" content="받을 돈과 줄 돈, 따로 떼어 둘 세금을 한눈에 보는 정산 사무실입니다. 노션 정산표를 바로 읽어 날짜순으로 보여 주고, 새 정산을 적거나 받았어요, 보냈어요를 눌러 완료로 바꿀 수 있습니다. 두꺼운 테두리 창과 클레이 캐릭터 재무팀 대리가 책상에 앉아 있는 미니 사무실 화면입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1d2422,#efeae1);--soft:light-dark(#5d6763,#b3bab5);--paper:light-dark(#fff,#232a28);--bg:light-dark(#f2ede5,#151a19);--line:light-dark(#ddd5c8,#3d4744);--cream:light-dark(#f8f4ee,#2b3331);--in:light-dark(#2f4f43,#8fc4ae);--out:light-dark(#b5533c,#f0987f);--amber:light-dark(#f3dfb4,#5b4a26);--wall:light-dark(#e8dfd1,#2a302e);--wood:light-dark(#b98a5c,#7a5a3b);--wood2:light-dark(#8a5a3a,#543a26);--sh:3px 3px 0 rgba(0,0,0,.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border:2px solid var(--ink);border-radius:99px;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+nav a:hover{background:var(--cream)}nav a[aria-current]{background:var(--ink);color:var(--paper)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.top div{flex:1 1 260px}h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;line-height:1.1;letter-spacing:-.02em}.top p{color:var(--soft);font-size:14px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.btn:hover{background:var(--cream)}.btn:active{transform:translate(2px,2px)}.btn:disabled{opacity:.5;cursor:default}
+.btn.go{background:#2f4f43;color:#fff;box-shadow:3px 3px 0 var(--ink)}.btn.go:hover{background:#264137}.btn.go:active{box-shadow:1px 1px 0 var(--ink)}
+.win{border:2px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:var(--sh);overflow:hidden}
+.win>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-bottom:2px solid var(--ink);background:var(--cream)}
+.win>header h2{font-size:16px;font-weight:900}.win>header span{font-size:14px;color:var(--soft);font-weight:700}
+/* 재무팀 자리 */
+.room{position:relative;display:grid;grid-template-columns:minmax(250px,34%) minmax(0,1fr);gap:0 20px;padding:20px 20px 0;background:var(--wall);min-height:330px}
+.who{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.say{position:relative;z-index:2;margin-bottom:10px;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-weight:700;font-size:15px;line-height:1.45;text-align:center}
+.say:after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;margin-left:-7px;background:var(--paper);border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.who img{display:block;height:auto;width:min(210px,64%);margin-bottom:-6px}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:center;padding-bottom:76px}
+.sheet{padding:16px 14px 14px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);box-shadow:var(--sh)}
+.sheet h2{font-size:15px;font-weight:700}.sheet b{display:block;margin:2px 0 4px;font-size:clamp(21px,2.7vw,32px);font-weight:900;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet p{font-size:13px;color:var(--soft);line-height:1.45}.sheet.in b{color:var(--in)}.sheet.out b{color:var(--out)}
+.desk{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--wood);border-top:2px solid var(--ink);box-shadow:inset 0 9px 0 var(--wood2)}
+.who,.sheets{z-index:1}.room{padding-bottom:54px}.sheets{padding-bottom:24px}
+/* 목록 */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.list li{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.day{font-size:13px;color:var(--soft);line-height:1.35}.day b{display:block;font-size:17px;font-weight:900;color:var(--ink)}.late .day b{color:var(--out)}
+.name{border:0;padding:4px 0;background:none;text-align:left;min-height:44px}.name b{display:block;font-weight:700;line-height:1.35;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.name:hover b{text-decoration-color:currentColor}.name small{font-size:13px;color:var(--soft)}
+.amt{text-align:right;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.amt small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.ask{color:var(--ink)!important;background:var(--amber);padding:1px 8px;border-radius:99px;font-weight:700!important}
+.act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}.act .btn{font-size:14px;padding:4px 14px}
+.none{padding:18px 14px;color:var(--soft);font-size:15px}
+.tax li{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}.tax li:first-child{border-top:0}
+.month{padding:10px 14px 4px;font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid var(--line)}.month:first-child{border-top:0}.month span{font-weight:500;color:var(--soft)}
+.month+ul li{border-top:0;padding-block:6px}
+.msg{padding:12px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--amber);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:500}.msg span{flex:1 1 220px}
+.foot{font-size:13px;color:var(--soft)}
+dialog{width:min(520px,calc(100vw - 24px));max-height:90vh;padding:0;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:2px solid var(--ink);background:var(--cream)}dialog h2{font-size:18px;font-weight:900}
+.box{padding:14px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.box>*{grid-column:1/-1}.box .h{grid-column:auto}
+label{display:grid;gap:4px;font-size:14px;font-weight:700}input,select{width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:16px;font-weight:400}
+.calc{padding:12px 14px;border-radius:10px;background:var(--cream);font-size:15px}.calc b{font-size:20px;font-weight:900}
+.kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 12px;font-size:15px}.kv dt{color:var(--soft)}.kv dd{margin:0;font-weight:500}dl{margin:0}
+.opts{display:grid;gap:8px}.opts button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;min-height:46px;padding:6px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700;text-align:left}.opts button:hover{border-color:var(--ink)}.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--amber)}.opts span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.err{color:var(--out);font-weight:700;font-size:14px}
+@media(max-width:860px){.room{grid-template-columns:minmax(0,1fr);gap:14px}.sheets{order:-1;padding-bottom:0}.who img{width:170px}}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}.sheets{grid-template-columns:minmax(0,1fr);gap:8px}.sheet{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:10px 14px}.sheet b{font-size:24px;margin:0;text-align:right}.sheet p{grid-column:1/-1}.room{padding:14px 14px 54px}.list li,.tax li{grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px;padding-inline:12px}.amt{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.who img{animation:br 4.2s ease-in-out infinite;transform-origin:50% 100%}}@keyframes br{50%{transform:scaleY(1.012)}}
+</style></head><body>
+<div class="wrap">
+<nav aria-label="하쿠 AI OFFICE 사무실"><a href="#" aria-current="page">정산 사무실</a><a href="https://a034243-source.github.io/haku-ai-office/" target="_blank" rel="noopener">WOC.mag</a><a href="https://a034243-source.github.io/haku-ai-office/OUTSIDE.HAKU%20OFFICE.html" target="_blank" rel="noopener">OUTSIDE.HAKU</a><a href="https://claude.ai/artifact/4ypAmsb4cDJuH1i9XaETf5" target="_blank" rel="noopener">질문방</a></nav>
+<div class="top"><div><h1>정산 사무실</h1><p>하쿠 AI OFFICE 총괄 재무팀 · <span id="when">노션 정산표를 불러오는 중이에요</span></p></div><button class="btn" id="reload" type="button">새로 고침</button><button class="btn go" id="add" type="button" disabled>새 정산 적기</button></div>
+<div class="msg" id="msg" role="status" hidden><span id="msgT"></span><button class="btn" id="msgB" type="button">다시 불러오기</button></div>
+<section class="win room" aria-label="재무팀 자리">
+<div class="who"><p class="say" id="say">정산표를 펼치고 있어요.</p><img src="img/rjuim.png" alt="헤드폰을 쓴 재무팀 대리" width="560" height="560"></div>
+<div class="sheets">
+<div class="sheet in"><h2>받을 돈</h2><b id="sIn">–</b><p id="nIn"></p></div>
+<div class="sheet out"><h2>줄 돈</h2><b id="sOut">–</b><p id="nOut"></p></div>
+<div class="sheet"><h2>낼 세금</h2><b id="sTax">–</b><p id="nTax"></p></div>
+</div><div class="desk"></div>
+</section>
+<div class="two">
+<section class="win"><header><h2>받을 돈</h2><span id="cIn"></span></header><ul class="list" id="lIn"></ul></section>
+<section class="win"><header><h2>줄 돈</h2><span id="cOut"></span></header><ul class="list" id="lOut"></ul></section>
+</div>
+<div class="two">
+<section class="win"><header><h2>세금 신고 날짜</h2></header><div id="tax"></div></section>
+<section class="win"><header><h2>끝난 정산</h2><span id="cDone"></span></header><div id="done"></div></section>
+</div>
+<p class="foot">금액은 노션 ‘하쿠 재무팀 정산표’에서 열 때마다 읽어 와요. 보류한 정산은 노션에서만 보여요. 세금은 계산한 예상 금액이라 신고 전에 홈택스에서 확인해 주세요. 주민등록번호와 계좌번호는 적지 마세요. <a id="nlink" href="https://app.notion.com/p/43f3a0fd109e81cabb7bf3901fbd0618" target="_blank" rel="noopener" style="color:inherit">노션 정산표 열기</a></p>
+</div>
+<dialog id="dNew" aria-labelledby="dNewT"><header><h2 id="dNewT">새 정산 적기</h2><button class="btn" type="button" data-close>닫기</button></header>
+<form class="box" id="form">
+<label class="h">구분<select id="fKind"><option>받을 돈</option><option>줄 돈</option></select></label>
+<label class="h">브랜드<select id="fBrand"><option>총괄</option><option>WOC.mag</option><option>OUTSIDE.HAKU</option></select></label>
+<label>무슨 일<input id="fName" required maxlength="100" placeholder="예: 1월 사우나 기사 사진"></label>
+<label>상대 (이름이나 업체명만)<input id="fWho" maxlength="60" placeholder="예: 사진작가"></label>
+<label class="h">약속 금액 (원)<input id="fAmt" required inputmode="numeric" autocomplete="off" placeholder="300,000"></label>
+<label class="h">예정일<input id="fDue" type="date"></label>
+<label>세금 방식<select id="fTax"><option value="확인 필요">아직 몰라요</option><option value="3.3% 떼기">3.3% 떼기 (프리랜서)</option><option value="8.8% 떼기">8.8% 떼기 (어쩌다 한 번)</option><option value="부가세 10% 더하기">부가세 10% 더하기 (세금계산서)</option><option value="세금 없음">세금 없음</option></select></label>
+<p class="calc" id="calc">금액을 쓰면 실제로 오갈 돈을 계산해요.</p>
+<p class="err" id="fErr" role="alert" hidden></p>
+<button class="btn go" id="fGo">노션 정산표에 적기</button>
+</form></dialog>
+<dialog id="dItem" aria-labelledby="iT"><header><h2 id="iT"></h2><button class="btn" type="button" data-close>닫기</button></header><div class="box" id="iBox"></div></dialog>
+<script>
+{
+const DS='43f3a0fd-109e-8178-bc4c-000b963647ca',SRV='Notion';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const[a,b,c]=s.slice(0,10).split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date());
+const left=s=>Math.round((day(s)-day(today()))/864e5);
+const md=s=>{const d=day(s);return `${d.getMonth()+1}/${d.getDate()} (${'일월화수목금토'[d.getDay()]})`};
+const dd=n=>n===0?'오늘':n>0?`${n}일 뒤`:`${-n}일 지남`;
+const WAYS=['3.3% 떼기','8.8% 떼기','부가세 10% 더하기','세금 없음'];
+// 노션 정산표와 같은 계산: 떼는 세금은 10원 미만, 부가세는 1원 미만을 버려요
+function calc(a,way){
+  const cut=k=>{const x=Math.floor(a*k/1000)*10;return x+Math.floor(x/100)*10};
+  if(way==='3.3% 떼기'){const t=cut(3);return{t,r:a-t}}
+  if(way==='8.8% 떼기'){const t=a<=125000?0:cut(8);return{t,r:a-t}}
+  if(way==='부가세 10% 더하기'){const t=Math.floor(a/10);return{t,r:a+t}}
+  if(way==='세금 없음')return{t:0,r:a};
+  return null;
+}
+let mcp=null,rows=[],busy=false,open=null;
+
+// ── 노션 ──
+const pj=p=>{if(typeof p==='string'){try{return JSON.parse(p)}catch(e){return{}}}return p||{}};
+const call=async(tool,input)=>pj((await mcp.callTool(SRV,tool,input,{cache:false})).payload);
+const un=s=>String(s??'').replace(/\\([\\\[\]*_~`$<>{}|^#+\-.!()])/g,'$1');
+const mk=s=>s.replace(/([\\\[\]*_~`$<>{}|^])/g,'\\$1');
+function toRow(p){
+  const amt=typeof p['약속 금액']==='number'?p['약속 금액']:null,way=p['세금 방식']||'확인 필요',c=amt===null?null:calc(amt,way);
+  return{url:p.url||'',id:(String(p.url||'').match(/[0-9a-f]{32}/)||[''])[0],name:un(p['건명'])||'(이름 없음)',kind:p['구분']||'',who:un(p['상대']),brand:p['브랜드']||'',amt,way,c,
+    real:c?c.r:amt||0,st:p['상태']||'예정',due:p['date:예정일:start']||'',fin:p['date:완료일:start']||'',work:p['date:일한 날:start']||'',memo:un(p['메모'])};
+}
+async function load(){
+  if(!mcp||busy)return;busy=true;$('reload').disabled=true;$('when').textContent='노션 정산표를 불러오는 중이에요';
+  try{
+    let out=[],cur;
+    for(let i=0;i<20;i++){
+      const q={mode:'rows',data_source_url:'collection://'+DS,limit:100};if(cur)q.start_cursor=cur;
+      const r=await call('notion-query-data-sources',{data:q});
+      if(!Array.isArray(r.results))throw{code:'shape'};
+      out.push(...r.results);cur=r.has_more&&r.next_cursor;if(!cur)break;
+    }
+    rows=out.map(toRow).filter(r=>!r.name.startsWith('[예시]'));
+    const d=new Date();$('when').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}에 노션에서 불러왔어요`;
+    $('msg').hidden=true;$('add').disabled=false;draw();
+  }catch(e){
+    $('when').textContent=rows.length?'새로 불러오지 못해서 아까 내용을 보여 줘요':'노션을 불러오지 못했어요';fail(e);
+    if(['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_granted','consent_required','not_in_manifest'].includes(e&&e.code)){rows=[];draw(true)}
+    else if(!rows.length)draw(true);
+  }
+  busy=false;$('reload').disabled=false;
+}
+function why(e){return{needs_reauth:'노션 로그인이 풀렸어요. claude.ai 설정의 커넥터에서 Notion을 다시 연결해 주세요.',server_not_connected:'claude.ai에 Notion이 연결되어 있지 않아요. 설정의 커넥터에서 연결해 주세요.',selection_required:'연결된 Notion이 여러 개예요. 어떤 것을 쓸지 골라 주세요.',approval_required:'노션을 봐도 된다고 허락해야 정산표가 보여요.',consent_required:'노션을 봐도 된다고 허락해야 정산표가 보여요.',not_in_manifest:'이 화면에서 노션을 쓰도록 허락해 주세요.',not_granted:'이 화면에서 노션을 쓰도록 허락해 주세요.',blocked_by_policy:'이 화면에서는 이 노션 기능을 쓸 수 없어요.',server_unavailable:'노션이 잠시 답하지 않아요. 조금 뒤에 다시 해 주세요.'}[e&&e.code]||'노션과 이야기하는 중에 문제가 생겼어요. 다시 해 주세요.'}
+function fail(e){$('msg').hidden=false;$('msgT').textContent=why(e)}
+
+// ── 화면 ──
+const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
+const openRows=k=>rows.filter(r=>r.kind===k&&r.st!=='완료'&&r.st!=='보류').sort(byDue);
+const sum=a=>a.reduce((s,r)=>s+r.real,0);
+function item(r){
+  const n=r.due?left(r.due):null,inn=r.kind==='받을 돈';
+  return `<li class="${n!==null&&n<0?'late':''}"><div class="day">${r.due?`<b>${esc(dd(n))}</b>${esc(md(r.due))}`:'<b>날짜 없음</b>'}</div>
+<button type="button" class="name" data-item="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc([r.who&&!r.name.includes(r.who)?r.who:'',r.brand].filter(Boolean).join(' · '))}</small></button>
+<div class="amt">${r.amt===null?'금액 없음':esc(won(r.real))}<small>${r.c?esc(r.way==='세금 없음'?'세금 없음':r.way==='부가세 10% 더하기'?'부가세 포함':r.c.t?`세금 ${won(r.c.t)} 뺌`:'뗄 세금 없음'):'세금 빼기 전'}</small></div>
+<div class="act">${r.c?'':`<button type="button" class="btn" data-item="${esc(r.id)}">세금 방식 정하기</button>`}<button type="button" class="btn" data-fin="${esc(r.id)}">${inn?'받았어요':'보냈어요'}</button></div></li>`;
+}
+// 뗀 세금은 돈을 준 달의 다음 달 10일까지, 3.3%는 간이지급명세서를 다음 달 말일까지
+function taxes(){
+  const m={};
+  for(const r of rows){if(r.kind!=='줄 돈'||r.st==='보류'||!r.c||!r.c.t||!/떼기/.test(r.way))continue;const s=r.fin||r.due;if(!s)continue;
+    const d=day(s),a=iso(new Date(d.getFullYear(),d.getMonth()+1,10)),b=iso(new Date(d.getFullYear(),d.getMonth()+2,0));
+    (m[a+'t']??={at:a,what:'뗀 세금 신고하고 내기',sub:`${d.getMonth()+1}월에 준 돈 · 홈택스와 위택스`,sum:0}).sum+=r.c.t;
+    if(r.way==='3.3% 떼기')m[b+'p']??={at:b,what:'간이지급명세서 내기',sub:`${d.getMonth()+1}월에 준 3.3% · 홈택스`,sum:null};}
+  return Object.values(m).filter(x=>left(x.at)>=0).sort((a,b)=>a.at.localeCompare(b.at));
+}
+function draw(blank){
+  if(blank){for(const i of['sIn','sOut','sTax'])$(i).textContent='–';for(const i of['nIn','nOut','nTax','cIn','cOut','cDone'])$(i).textContent='';for(const i of['lIn','lOut','tax','done'])$(i).innerHTML='<p class="none">노션이 연결되면 여기에 보여요.</p>';$('say').textContent='노션 정산표를 아직 못 봤어요.';return}
+  const I=openRows('받을 돈'),O=openRows('줄 돈'),T=taxes(),ts=T.reduce((s,x)=>s+(x.sum||0),0);
+  const note=a=>{const u=a.filter(r=>!r.c).length;return a.length?`${a.length}건${u?` · ${u}건은 세금 빼기 전`:''}`:'남은 돈이 없어요'};
+  $('sIn').textContent=won(sum(I));$('nIn').textContent=note(I);$('sOut').textContent=won(sum(O));$('nOut').textContent=note(O);
+  $('sTax').textContent=won(ts);$('nTax').textContent=ts?`가까운 날 ${md(T.find(x=>x.sum).at)}`:'떼어 둔 세금이 없어요';
+  $('cIn').textContent=I.length+'건';$('cOut').textContent=O.length+'건';
+  $('lIn').innerHTML=I.map(item).join('')||'<li class="none" style="display:block">받을 돈이 없어요.</li>';
+  $('lOut').innerHTML=O.map(item).join('')||'<li class="none" style="display:block">줄 돈이 없어요.</li>';
+  $('tax').innerHTML=T.length?'<ul class="tax">'+T.map(x=>`<li><div class="day"><b>${esc(dd(left(x.at)))}</b>${esc(md(x.at))}</div><div>${esc(x.what)}<div class="day">${esc(x.sub)}</div></div><div class="amt">${x.sum===null?'':esc(won(x.sum))}</div></li>`).join('')+'</ul>':'<p class="none">3.3%나 8.8%를 떼고 줄 돈이 생기면 신고할 날이 여기에 나와요.</p>';
+  const D=rows.filter(r=>r.st==='완료').sort((a,b)=>(b.fin||b.due).localeCompare(a.fin||a.due)),g={};for(const r of D)(g[(r.fin||r.due||'날짜 없음').slice(0,7)]??=[]).push(r);
+  $('cDone').textContent=D.length+'건';
+  $('done').innerHTML=Object.entries(g).slice(0,12).map(([k,a])=>`<div class="month">${esc(/^\d/.test(k)?`${k.slice(0,4)}년 ${+k.slice(5)}월`:k)}<span>받은 돈 ${esc(won(sum(a.filter(r=>r.kind==='받을 돈'))))} · 준 돈 ${esc(won(sum(a.filter(r=>r.kind==='줄 돈'))))}</span></div><ul class="list">${a.map(r=>`<li><div class="day">${r.fin?esc(md(r.fin)):''}</div><button type="button" class="name" data-item="${esc(r.id)}"><b>${esc(r.name)}</b><small>${r.kind==='줄 돈'?'준 돈':'받은 돈'}</small></button><div class="amt">${esc(won(r.real))}</div></li>`).join('')}</ul>`).join('')||'<p class="none">‘받았어요’나 ‘보냈어요’를 누르면 여기로 옮겨져요.</p>';
+  // 재무팀 대리 한마디: 지난 것 → 가장 가까운 것
+  const all=[...I,...O].filter(r=>r.due).sort(byDue),l=all.filter(r=>left(r.due)<0),n=all.find(r=>left(r.due)>=0);
+  $('say').textContent=l.length?`날짜가 지난 정산이 ${l.length}건 있어요. ${l[0].name}부터 확인해 주세요.`:n?`${n.name}, ${left(n.due)?md(n.due)+'에':'오늘'} ${won(n.real)} ${n.kind==='받을 돈'?'받을 차례예요.':'보낼 차례예요.'}`:I.length+O.length?'예정일이 비어 있는 정산이 있어요.':'지금은 남은 정산이 없어요.';
+  if($('dItem').open&&open)detail(open);
+}
+function detail(id){
+  const r=rows.find(x=>x.id===id);if(!r){$('dItem').close();return}open=id;$('iT').textContent=r.name;const inn=r.kind==='받을 돈';
+  const kv=[['구분',r.kind],['상대',r.who],['브랜드',r.brand],['약속 금액',r.amt===null?'':won(r.amt)],['세금',r.c?won(r.c.t)+` (${r.way})`:'아직 안 정함'],['실제 금액',r.c?won(r.c.r):''],['상태',r.st],['일한 날',r.work&&md(r.work)],['예정일',r.due&&md(r.due)],['완료일',r.fin&&md(r.fin)],['메모',r.memo]].filter(x=>x[1]);
+  $('iBox').innerHTML=`<dl class="kv">${kv.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+${r.amt!==null&&r.st!=='완료'?`<h3 style="font-size:15px">세금 방식을 누르면 노션에 저장돼요</h3><div class="opts">${WAYS.map(w=>`<button type="button" data-way="${esc(w)}" aria-pressed="${w===r.way}">${esc(w)}<span>${inn?'받을 돈':'보낼 돈'} ${esc(won(calc(r.amt,w).r))}</span></button>`).join('')}</div>`:''}
+<p class="err" id="iErr" role="alert" hidden></p>
+${r.st==='완료'?`<button type="button" class="btn" data-undo="${esc(r.id)}">완료 취소하기</button>`:`<button type="button" class="btn go" data-fin="${esc(r.id)}">${inn?'받았어요':'보냈어요'}</button>`}
+${/^https:\/\//.test(r.url)?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">노션에서 열기</a>`:''}`;
+  if(!$('dItem').open)$('dItem').showModal();
+}
+async function save(id,properties,b){
+  const was=b.textContent;b.disabled=true;b.textContent='노션에 저장 중…';
+  try{await call('notion-update-page',{page_id:id,command:'update_properties',properties,allow_async:false});await load();return true}
+  catch(e){const x=$('dItem').open&&$('iErr');if(x){x.hidden=false;x.textContent=why(e)}else fail(e);return false}
+  finally{if(b.isConnected){b.disabled=false;b.textContent=was}}
+}
+const amount=()=>+$('fAmt').value.replace(/[^\d]/g,'');
+function preview(){
+  const a=amount(),w=$('fTax').value,c=a?calc(a,w):null,k=$('fKind').value==='받을 돈'?'받을 돈':'보낼 돈';
+  $('calc').innerHTML=!a?'금액을 쓰면 실제로 오갈 돈을 계산해요.':c?`세금 ${esc(won(c.t))} · ${k} <b>${esc(won(c.r))}</b>`:`${k} ${esc(won(a))}에서 세금이 빠질 수 있어요. 나중에 세금 방식을 정할 수 있어요.`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close' in d)b.closest('dialog').close();
+  else if(d.item)detail(d.item);
+  else if(d.fin){ // 두 번 눌러야 저장돼요
+    if(d.sure!=='1'){d.sure='1';d.old=b.textContent;b.textContent='한 번 더 누르면 완료';setTimeout(()=>{if(b.isConnected&&!b.disabled){d.sure='';b.textContent=d.old}},4000);return}
+    d.sure='';b.textContent=d.old;if(await save(d.fin,{'상태':'완료','date:완료일:start':today(),'date:완료일:is_datetime':0},b)&&$('dItem').open)$('dItem').close();
+  }
+  else if(d.undo)save(d.undo,{'상태':'예정','date:완료일:start':null},b);
+  else if(d.way){for(const x of b.parentNode.children)x.disabled=true;await save(open,{'세금 방식':d.way},b.lastElementChild);for(const x of b.parentNode?.children||[])x.disabled=false}
+  else if(b.id==='reload'||b.id==='msgB')mcp?load():boot();
+  else if(b.id==='add'){$('fErr').hidden=true;$('dNew').showModal();preview()}
+});
+$('fAmt').addEventListener('input',()=>{const a=amount();$('fAmt').value=a?a.toLocaleString('ko-KR'):'';preview()});
+for(const i of['fTax','fKind'])$(i).addEventListener('change',preview);
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();const a=amount(),er=t=>{$('fErr').hidden=false;$('fErr').textContent=t};$('fErr').hidden=true;
+  if(!$('fName').value.trim()||!a)return er('무슨 일인지와 금액을 써 주세요.');
+  if(/\d{6}-?[1-8]\d{6}|\d{2,6}-\d{2,6}-\d{2,8}/.test($('fName').value+' '+$('fWho').value))return er('주민등록번호나 계좌번호, 전화번호는 적지 마세요.');
+  const p={'건명':mk($('fName').value.trim()),'구분':$('fKind').value,'브랜드':$('fBrand').value,'약속 금액':a,'세금 방식':$('fTax').value,'상태':'예정'};
+  if($('fWho').value.trim())p['상대']=mk($('fWho').value.trim());if($('fDue').value){p['date:예정일:start']=$('fDue').value;p['date:예정일:is_datetime']=0}
+  $('fGo').disabled=true;$('fGo').textContent='노션에 적는 중…';
+  try{await call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS},allow_async:false,pages:[{properties:p}]});$('form').reset();$('dNew').close();await load()}
+  catch(x){er(why(x)+' 이미 적혔을 수도 있으니 새로 고침해서 먼저 확인해 주세요.')}
+  $('fGo').disabled=false;$('fGo').textContent='노션 정산표에 적기';
+});
+let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-seen>6e4&&!document.querySelector('dialog[open]')){seen=Date.now();load()}});
+async function boot(){
+  const c=window.claude;mcp=c&&c.use?await c.use('mcp'):null;
+  if(mcp)load();else{$('when').textContent='노션에 연결되지 않았어요';$('msg').hidden=false;$('msgT').textContent='claude.ai에 로그인한 상태로 Claude 안에서 열어 주세요.';draw(true)}
+}
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
