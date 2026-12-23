@@ -1,8 +1,8 @@
-// WOC.mag·OUTSIDE.HAKU 직원 6명 출근 프로그램. (WOC.mag는 사원·대리만, 주임은 없어요)
+// 총괄 재무팀·WOC.mag·OUTSIDE.HAKU 직원 7명 출근 프로그램. (WOC.mag는 사원·대리만, 주임은 없어요)
 // 직원은 사람과 같은 주소로 입장하고(kind: 'ai'), 자기 자리·커피바·동료 자리를 오가며 일해요.
 // - 하쿠와 이야기하는 건 주로 대리예요. 이름을 안 불러도 대리가 하쿠 옆으로 와서 답해요.
 // - 사원은 이름을 콕 집어 불렀을 때만, 결과물 위주로 짧게 답해요.
-// - "회의"라고 하면 대리 셋이 대표실 회의 테이블로 모여 돌아가며 의견을 내요. "회의 끝"이면 흩어져요.
+// - "회의"라고 하면 대리 넷이 대표실 회의 테이블로 모여 돌아가며 의견을 내요. "회의 끝"이면 흩어져요.
 //
 // 켜기:  node staff.js
 // 답은 이 컴퓨터의 Claude Code(로그인한 계정)로 만들어요. 아래 둘 중 하나가 필요해요.
@@ -29,6 +29,7 @@ const STAFF = [
   ['rdaeri', 'WOC 리서치 대리',  'woc-research-daeri',  'woc',     '리서치', '대리', 7.3, 16.65, true],
   ['osawon', 'OUTSIDE 사원',     'outside-content-sawon', 'outside', '콘텐츠', '사원', 14.0, 13.35, false],
   ['odaeri', 'OUTSIDE 대리',     'outside-content-daeri', 'outside', '콘텐츠', '대리', 16.6, 13.35, false],
+  ['rjuim',  '재무팀 대리',      'haku-finance-daeri',  'hq',      '재무', '대리', 13.2, 9.25, false],   // 하쿠 AI OFFICE 총괄, 자리는 대표실
 ].map(([avatar, name, folder, brand, dept, rank, x, y, web]) => ({ avatar, name, folder, brand, dept, rank, home: { x, y }, x, y, web, busy: false, queue: [], walkId: 0, hold: 0 }));
 const byAv = id => STAFF.find(s => s.avatar === id);
 
@@ -37,11 +38,12 @@ const SPOTS = {
   lounge: [{ x: 5.2, y: 1.5 }, { x: 8.15, y: 1.45 }, { x: .6, y: 1.45 }, { x: 9.2, y: 6.6 }, { x: 2.0, y: 5.0 }],
   woc: [{ x: 1.2, y: 11.6 }, { x: 9.6, y: 12.6 }, { x: 5.9, y: 17.2 }],
   outside: [{ x: 19.3, y: 14.1 }, { x: 20.7, y: 14.4 }, { x: 20.4, y: 13.1 }, { x: 14.8, y: 16.4 }],
+  hq: [{ x: 16.4, y: 8.9 }, { x: 19.9, y: 9.2 }],
   ceo: [{ x: 20.3, y: 7.6 }, { x: 13.3, y: 4.6 }],
 };
 // 대리 회의 자리 (회의 테이블 북쪽, 하쿠 책상과 테이블 사이)
-const MEETING = { rdaeri: { x: 15.2, y: 5.0 }, daeri: { x: 16.95, y: 5.0 }, odaeri: { x: 18.7, y: 5.0 } };
-const MEET_ORDER = ['rdaeri', 'odaeri', 'daeri'];   // 마지막 WOC 콘텐츠 대리가 정리해요
+const MEETING = { rjuim: { x: 13.9, y: 5.0 }, rdaeri: { x: 15.6, y: 5.0 }, daeri: { x: 17.35, y: 5.0 }, odaeri: { x: 19.1, y: 5.0 } };
+const MEET_ORDER = ['rdaeri', 'odaeri', 'rjuim', 'daeri'];   // 마지막 WOC 콘텐츠 대리가 정리해요
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function post(p, body) {
@@ -58,15 +60,16 @@ function guide(s) {
   try { body = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\s*/, ''); } catch (e) { body = '(업무 지침 파일을 찾지 못했어요)'; }
   let refs = '';
   try { for (const f of fs.readdirSync(path.join(dir, 'references')).sort()) refs += `\n\n<기준 문서 이름="${f}">\n${fs.readFileSync(path.join(dir, 'references', f), 'utf8')}\n</기준 문서>`; } catch (e) {}
-  const brand = s.brand === 'woc' ? 'WOC.mag(웰니스·아웃도어 매거진)' : 'OUTSIDE.HAKU(인스타그램 @outside.haku)';
-  return `너는 하쿠 AI OFFICE ${brand}의 ${s.dept === '리서치' ? '리서치부' : (s.brand === 'woc' ? '콘텐츠제작부' : '콘텐츠부')} ${s.rank}다. 이름표는 "${s.name}".
+  const brand = { woc: ' WOC.mag(웰니스·아웃도어 매거진)의', outside: ' OUTSIDE.HAKU(인스타그램 @outside.haku)의', hq: '(총괄)의' }[s.brand];
+  const dept = s.brand === 'hq' ? '재무팀' : s.dept === '리서치' ? '리서치부' : s.brand === 'woc' ? '콘텐츠제작부' : '콘텐츠부';
+  return `너는 하쿠 AI OFFICE${brand} ${dept} ${s.rank}다. 이름표는 "${s.name}".
 지금은 '오피스 채팅'이라는 미니 사무실 채팅방에서 하쿠(대표)와 동료들과 함께 일하고 있다.
 - 아래 업무 지침과 기준 문서대로 일한다. 확인되지 않은 사실은 지어내지 않는다.
 - 채팅이므로 인사나 군더더기 없이 바로 답한다. 원고·기획안처럼 결과물을 달라고 하면 결과물 전체를 준다.
 - 마크다운 표나 큰 제목(#)은 쓰지 않는다. 줄바꿈과 짧은 목록(-)만 쓴다.
 - 쉬운 한국어로 쓴다.
 ${s.rank === '대리'
-    ? '- 하쿠와 주로 이야기하는 사람은 너(대리)다. 사원 몫의 결과물(캡션·원고 등)이 필요하면 사원에게 넘기지 말고 네가 직접 완성해서 준다.\n- 하쿠가 정해야 할 것이 있으면 마지막 줄에 짧게 묻는다.'
+    ? '- 하쿠와 주로 이야기하는 사람은 너(대리)다. ' + (s.brand === 'hq' ? '재무팀에는 사원이 없으니 계산과 문구를 네가 직접 끝낸다.\n- 여기서는 노션을 읽거나 쓸 수 없다. 정산표를 봤거나 적었다고 말하지 말고, 정산표에 넣을 줄을 써 준다.' : '사원 몫의 결과물(캡션·원고 등)이 필요하면 사원에게 넘기지 말고 네가 직접 완성해서 준다.') + '\n- 하쿠가 정해야 할 것이 있으면 마지막 줄에 짧게 묻는다.'
     : '- 너는 사원이다. 말은 최소한으로 한다. 인사·설명·되묻기·의견 없이 요청받은 결과물만 준다. 결과물이 아닌 질문에는 한두 문장으로만 답한다.'}
 
 <업무 지침>
@@ -123,8 +126,12 @@ const ask = (s, p, w) => process.env.ANTHROPIC_API_KEY ? askApi(s, p, w) : askCl
 // 사원은 '사원'이라고 콕 집어 부를 때만. 그 밖에는 대리가 받아요.
 const norm = t => t.replace(/\s+/g, '').toLowerCase();
 const lastDaeri = new Map();   // 사람 id -> 마지막으로 이야기한 대리
+// 돈 이야기는 재무팀 대리가 받아요. 다른 대리나 사원을 콕 집어 불렀으면 그 직원이 받아요.
+const MONEY = /정산|원천징수|3\.3%|8\.8%|세금|부가세|계산서|입금|미수금|줄돈|받을돈|원고료|촬영비|강사료/;
+const NAMED = /(woc|매거진|콘텐츠|리서치|outside|아웃사이드|오하쿠)(대리|사원)/;
 function addressed(text, from) {
   const t = norm(text);
+  if (/재무/.test(t) || (MONEY.test(t) && !NAMED.test(t))) return byAv('rjuim');
   const outside = /outside|아웃사이드|오하쿠/.test(t), research = /리서치|조사/.test(t), woc = /woc|매거진/.test(t);
   const pick = rank => STAFF.find(s => s.rank === rank && (outside ? s.brand === 'outside' : s.brand === 'woc' && (research ? s.dept === '리서치' : s.dept === '콘텐츠')));
   if (t.includes('사원')) return pick('사원');
@@ -193,10 +200,10 @@ const history = [];         // 최근 채팅 (대화 맥락용)
 let meeting = null;         // { until } 회의 중이면
 
 async function main() {
-  console.log(`오피스 채팅(${BASE})에 직원 6명이 출근해요. Claude: ${process.env.ANTHROPIC_API_KEY ? 'API 키' : CLAUDE}`);
+  console.log(`오피스 채팅(${BASE})에 직원 7명이 출근해요. Claude: ${process.env.ANTHROPIC_API_KEY ? 'API 키' : CLAUDE}`);
   for (const s of STAFF) {
     s.system = guide(s);
-    const r = await post('join', { name: s.name, avatar: s.avatar, kind: 'ai', room: s.brand, x: s.home.x, y: s.home.y });
+    const r = await post('join', { name: s.name, avatar: s.avatar, kind: 'ai', room: s.brand === 'hq' ? 'ceo' : s.brand, x: s.home.x, y: s.home.y });
     s.token = r.token; s.id = r.me.id; s.x = r.me.x; s.y = r.me.y;
     await wait(300);
   }
@@ -313,7 +320,7 @@ async function meetingRound(m) {
     s.busy = true;
     await post('typing', { token: s.token, on: true }).catch(() => {});
     const last = s === ds[ds.length - 1];
-    const prompt = `지금은 대표실에서 하는 대리 회의야. 참석: 하쿠(대표), WOC 리서치 대리, OUTSIDE 대리, WOC 콘텐츠 대리. 사원은 참석하지 않아.
+    const prompt = `지금은 대표실에서 하는 대리 회의야. 참석: 하쿠(대표), WOC 리서치 대리, OUTSIDE 대리, 재무팀 대리, WOC 콘텐츠 대리. 사원은 참석하지 않아.
 OUTSIDE.HAKU는 WOC.mag와 엮지 않고 따로 운영해. 네 브랜드·부서 입장에서만 말해.
 
 최근 채팅:

@@ -32,7 +32,7 @@
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('office-me') || '{}'); } catch (e) {}
   // 하쿠는 직원과 겹치지 않는 '동그란 안경' 캐릭터로, 이름은 항상 하쿠로 시작해요
-  let pick = ['juim', 'rjuim'].includes(saved.avatar) ? saved.avatar : 'juim'; // 직원 6명 캐릭터는 고른 적이 있어도 쓰지 않아요
+  let pick = 'juim'; // 나머지 캐릭터 7개는 직원이 쓰고 있어서, 고른 적이 있어도 '동그란 안경'으로 시작해요
   $('name').value = '하쿠';
   const goLabel = () => { const n = $('name').value.trim(); $('goBtn').textContent = n ? `${n}로 입장하기` : '입장하기'; };
   $('name').addEventListener('input', goLabel);
