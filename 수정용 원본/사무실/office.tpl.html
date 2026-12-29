@@ -104,8 +104,8 @@ const row=(r,s,c,l,x='')=>`<li><time>${day(r.date).getMonth()+1}.${day(r.date).g
 // 다음에 나갈 글: 원고 완료 옆 체크하기
 const OKM={},OK={get:d=>{if(d in OKM)return OKM[d];try{return localStorage.getItem('woc-ok2-'+d)==='1'}catch{return false}},set:(d,v)=>{OKM[d]=v;try{v?localStorage.setItem('woc-ok2-'+d,'1'):localStorage.removeItem('woc-ok2-'+d)}catch{}}};
 const chkBtn=r=>`<button type="button" class="chk${OK.get(r.page)?' ok':''}" data-ms="${r.page}" aria-label="${md(r.date)} ‘${esc(r.t)}’ 원고 ${OK.get(r.page)?'다시 보기 (확인함)':'확인하기'}">${OK.get(r.page)?'✓ 확인함':'체크하기'}</button>`;
-const drawNx=()=>{$('nx').innerHTML=ahead.slice(0,7).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st,r.st==='완료'?chkBtn(r):'')).join('')||'<li>남은 글이 없어요.</li>'};drawNx();
-$('ck2').innerHTML=[...check,...research].sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(r=>row(r,r.memo||'',r.st==='완료'?'b':'c',r.st==='완료'?'확인':'조사')).join('')||'<li>확인할 것이 없어요.</li>';
+const drawNx=()=>{$('nx').innerHTML=ahead.slice(0,8).map(r=>row(r,r.ax,r.st==='완료'?'a':'b',r.st==='완료'?'원고 완료':r.st,r.st==='완료'?chkBtn(r):'')).join('')||'<li>남은 글이 없어요.</li>'};drawNx();
+$('ck2').innerHTML=[...check,...research].sort((a,b)=>a.date<b.date?-1:1).slice(0,8).map(r=>row(r,r.memo||'',r.st==='완료'?'b':'c',r.st==='완료'?'확인':'조사')).join('')||'<li>확인할 것이 없어요.</li>';
 // 복사
 const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
 const cp=t=>`<button type="button" class="cp" data-c="${esc(t)}"><span>${esc(t)}</span><em>복사</em></button>`;
